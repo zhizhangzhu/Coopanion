@@ -532,7 +532,6 @@ async function panel(pageId, panelId, method) {
 }
 
 async function showPet() {
-  await panel('world:desktop-pet', 'pet', 'closeWindow');
   await panel('world:desktop-pet', 'pet', 'openWindow');
 }
 

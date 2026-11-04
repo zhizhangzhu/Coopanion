@@ -8,6 +8,8 @@ Computer use is off by default. The terminal exposes `pet_cua_open_settings` so 
 
 Version 0.3.5 removes the unused text row from image-only body bubbles. Captioned images retain their text area. Changed capabilities are published before completed tool receipts; overlapping refreshes are awaited so immediate chained calls use the current revision.
 
+Version 0.3.6 restores a hidden window through its parent IPC channel without stopping its process or reloading the figure. Startup preserves the latest show/hide request. Manual show overrides fullscreen hiding until the current fullscreen session ends; manual hide remains hidden. The native tray, Home and terminal API share this path.
+
 ## Run and pair
 
 Use Node 24.11 and pnpm 11.28.6. After `pnpm install --frozen-lockfile` and `pnpm run build:cortico`, set `CORTICO_COMPANION_DATA` to a separate empty directory and run `pnpm run dev:terminal`. Never use another installed app's data for development.

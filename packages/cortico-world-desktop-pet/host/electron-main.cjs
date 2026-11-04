@@ -24,6 +24,7 @@ const { join } = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { createCursorSource } = require('./cursor.cjs');
 const { createMouseLease, FORWARD_MOVES } = require('./mouse-lease.cjs');
+const { createVisibility } = require('./visibility.cjs');
 const { createOverlaySource } = require('./overlay.cjs');
 const { createWindowSource, ledgesFrom, windowsFrom } = require('./windows.cjs');
 
@@ -327,8 +328,9 @@ function runPetHost({ url, parentPid = 0, tray: withTray = true }) {
   app.once('will-quit', () => overlay.stop());
   /** Id of the display whose work area the window covers. */
   let displayId = null;
-  /** The setting, and whether it is what hid the window. */
-  let hideWhenFullscreen = false, autoHidden = false;
+  /** Whether fullscreen applications hide the window automatically. */
+  let hideWhenFullscreen = false;
+  const visibility = createVisibility(() => win);
   // the other windows, read only while the page asks (its body's pack needs them) and sent when they change:
   // their tops, and the whole windows with their ids, order and foreground flag
   const windows = createWindowSource({ screen });
@@ -375,13 +377,20 @@ function runPetHost({ url, parentPid = 0, tray: withTray = true }) {
 
   const place = () => { if (win) cover(display()); };
 
-  /**
-   * A hand showed or hid the window, so the fullscreen rule no longer owns it: a manual show while
-   * the rule still believed it had hidden the window would keep the rule from hiding it again.
-   */
-  const releaseAutoHidden = () => { autoHidden = false; };
+  const show = () => {
+    visibility.show();
+    if (!win) create();
+    else place();
+  };
+  // Only the parent process owns this channel; no page or network peer can send these commands.
+  process.on('message', (msg) => {
+    if (msg?.type !== 'desktop-pet:visibility' || typeof msg.visible !== 'boolean') return;
+    if (msg.visible) { if (app.isReady()) show(); else visibility.show(); }
+    else visibility.hide();
+  });
 
   const create = () => {
+    visibility.loading();
     const d = display(), wa = coverArea(d);
     win = new BrowserWindow({
       x: wa.x, y: wa.y, width: wa.width, height: wa.height,
@@ -403,7 +412,7 @@ function runPetHost({ url, parentPid = 0, tray: withTray = true }) {
     if (process.platform === 'darwin') win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true, skipTransformProcessType: true });
     win.setIgnoreMouseEvents(true, { forward: FORWARD_MOVES });
     guard(win.webContents);
-    win.once('ready-to-show', () => win.showInactive());
+    win.once('ready-to-show', () => visibility.ready());
     // The page cannot tell for itself that it is hidden (background throttling is off, so it always reads as
     // visible): the window tells it, for the settings window's 「在桌面上 / 已隐藏」.
     win.on('show', () => win?.webContents.send('pet:shown', true));
@@ -436,8 +445,7 @@ function runPetHost({ url, parentPid = 0, tray: withTray = true }) {
     const fullscreenTimer = fullscreen && setInterval(() => {
       if (!win) return;
       const covered = hideWhenFullscreen && fullscreen(hwndOf(win));
-      if (covered && !autoHidden && win.isVisible()) { autoHidden = true; win.hide(); }
-      else if (!covered && autoHidden) { autoHidden = false; win.showInactive(); }
+      visibility.fullscreen(covered);
     }, FULLSCREEN_EVERY_MS);
     win.on('closed', () => { clearInterval(cursorTimer); clearInterval(fullscreenTimer); watchWindows(false); win = null; });
     // page console lines reach the World's log through stdout
@@ -479,7 +487,7 @@ function runPetHost({ url, parentPid = 0, tray: withTray = true }) {
     if (foreground) { if (back && foreground.current() === hwndOf(win)) foreground.give(back); }
     else if (win.isFocused()) win.blur();
   });
-  onPet('pet:hide', () => { releaseAutoHidden(); if (win) win.hide(); });
+  onPet('pet:hide', () => visibility.hide());
   onPet('pet:overlayFrame', (_e, rect, at) => overlay.frame(rect, at));
   onPet('pet:hideWhenFullscreen', (_e, on) => { hideWhenFullscreen = !!on; });
   onPet('pet:watchWindows', (_e, on) => watchWindows(!!on));
@@ -520,14 +528,14 @@ function runPetHost({ url, parentPid = 0, tray: withTray = true }) {
       done(permission === 'media' && wc.getURL().startsWith(origin));
     });
     session.defaultSession.setPermissionCheckHandler((wc, permission, requestingOrigin) => permission === 'media' && requestingOrigin === origin);
-    create();
+    if (!win) create();
     screen.on('display-metrics-changed', place);
     screen.on('display-added', place);
     screen.on('display-removed', place);
     if (!withTray) return;
     tray = new Tray(trayIcon());
     await buildTrayMenu();
-    tray.on('click', () => { if (win) { releaseAutoHidden(); (win.isVisible() ? win.hide() : win.showInactive()); } });
+    tray.on('click', () => { if (win?.isVisible()) visibility.hide(); else show(); });
   });
   /** The tray's tooltip and menu in the language the page last reported. */
   async function buildTrayMenu() {
@@ -536,8 +544,8 @@ function runPetHost({ url, parentPid = 0, tray: withTray = true }) {
     if (want !== language || !tray) return;
     tray.setToolTip(t['pet.title']);
     tray.setContextMenu(Menu.buildFromTemplate([
-      { label: t['host.show'], click: () => { releaseAutoHidden(); if (!win) create(); else win.showInactive(); } },
-      { label: t['host.hide'], click: () => { releaseAutoHidden(); if (win) win.hide(); } },
+      { label: t['host.show'], click: show },
+      { label: t['host.hide'], click: () => visibility.hide() },
       { label: t['host.dress'], click: () => openDress() },
       { type: 'separator' },
       { label: t['host.close'], click: () => app.quit() },

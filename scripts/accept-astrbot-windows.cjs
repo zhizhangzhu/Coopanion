@@ -93,17 +93,27 @@ async function main() {
   await wait(() => evaluate('[...document.querySelectorAll(".chat-thread .chat-avatar img")].some(img=>img.complete && img.naturalWidth>0)'), 'QQ avatar did not render');
 
   const method = (name) => evaluate(`fetch('/api/webui/providers/world%3Adesktop-pet/panels/pet/${name}',{method:'POST',headers:{'Content-Type':'application/json'},body:'{"args":[]}'}).then(r=>r.json())`);
-  await method('hideWindow'); await wait(async () => (await method('state')).onDesktop === false, 'Hide failed');
-  // Same close/open sequence as the native tray Show pet action.
-  await method('closeWindow'); await method('openWindow');
-  await wait(async () => { const state = await method('state'); return state.connected && state.onDesktop; }, 'Hidden pet did not return', 120);
+  const hiddenRestoreMs = [];
+  const firstHostPid = (await method('state')).window?.pid;
+  if (!firstHostPid) throw Error('Window host PID missing');
+  for (let i = 0; i < 10; i++) {
+    await method('hideWindow');
+    await wait(async () => (await method('state')).onDesktop === false, 'Hide failed');
+    const started = Date.now();
+    await Promise.all([method('openWindow'), method('openWindow'), method('openWindow')]);
+    await wait(async () => { const state = await method('state'); return state.connected && state.onDesktop; }, 'Hidden pet did not return', 12);
+    const elapsed = Date.now() - started;
+    if (elapsed > 2000) throw Error('Hidden restore exceeded two seconds');
+    hiddenRestoreMs.push(elapsed);
+    if ((await method('state')).window?.pid !== firstHostPid) throw Error('Showing pet restarted the window host');
+  }
   const screenshot = await cdp('Page.captureScreenshot', { format: 'png' }); fs.writeFileSync(path.join(output, 'native-console.png'), Buffer.from(screenshot.data, 'base64'));
   const pairingFile = path.join(data, 'pairing.encrypted'), preserved = fs.readFileSync(pairingFile);
   debuggerSocket.close(); terminate();
   const again = run(path.resolve('dist', installer), ['/S', '/D='+install]); const [reinstalled] = await once(again, 'exit');
   if (reinstalled !== 0 || !fs.readFileSync(pairingFile).equals(preserved)) throw Error('Reinstall replaced pairing');
   terminate();
-  fs.writeFileSync(path.join(output, 'acceptance.json'), JSON.stringify({ installer: 'passed', original_ui: 'passed', wss_pairing: 'passed', chat_and_receipt: 'passed', body_png_gif_receipt: 'passed', body_image_only_receipt: 'passed', qq_avatar: 'passed', message_times: 'passed', windows_power_observer: 'passed', hide_restore: 'passed', reinstall_preserves_pairing: 'passed' }, null, 2));
+  fs.writeFileSync(path.join(output, 'acceptance.json'), JSON.stringify({ installer: 'passed', original_ui: 'passed', wss_pairing: 'passed', chat_and_receipt: 'passed', body_png_gif_receipt: 'passed', body_image_only_receipt: 'passed', qq_avatar: 'passed', message_times: 'passed', windows_power_observer: 'passed', hide_restore: 'passed', hide_restore_cycles: hiddenRestoreMs.length, hide_restore_ms: hiddenRestoreMs, hide_restore_same_process: true, reinstall_preserves_pairing: 'passed' }, null, 2));
   console.log('Windows installer and native UI acceptance passed.');
 }
 main().then(() => { clearTimeout(deadline); socket?.close(); server?.close(); process.exit(0); }).catch((error) => { console.error('::error::'+error.message+' '+JSON.stringify(receipts)); fs.writeFileSync(path.join(output,'failure.json'),JSON.stringify({error:error.message,receipts},null,2)); clearTimeout(deadline); debuggerSocket?.close(); socket?.close(); server?.close(); for (const child of children) child.kill(); process.exit(1); });

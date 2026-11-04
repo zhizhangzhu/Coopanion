@@ -7,6 +7,7 @@ The AstrBot edition reuses the original native shell and complete console UI, in
 Computer use stays off until enabled in Habits. The Bot can open that settings section; mouse and keyboard actions then follow the selected confirmation policy.
 Image-only body bubbles fit the media without reserving an empty caption line.
 Chained desktop actions receive updated capability information before completion is reported.
+Showing a hidden pet restores its existing window. A manual show stays visible until the current fullscreen session ends.
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/banner-dark.svg">

@@ -2042,7 +2042,9 @@ export class DesktopPetWorld implements World {
         case 'openWindow': this.openWindow(); return this.petState();
         case 'closeWindow': await this.windowHost?.stop(); return this.petState();
         // hides the window as the pet's menu does; it stays connected and comes back with openWindow
-        case 'hideWindow': this.server.sendPet({ t: 'hide' }); return this.petState();
+        case 'hideWindow':
+          if (!this.windowHost?.setVisible(false)) this.server.sendPet({ t: 'hide' });
+          return this.petState();
         case 'installElectron': void this.store.electron.install(); return this.petState();
         // the Habits page's custom picks (/api/config writes no list or map): `custom` and its picks in one write, as the person's change
         case 'setWakeKinds': {

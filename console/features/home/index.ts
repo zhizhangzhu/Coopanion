@@ -318,8 +318,6 @@ async function mount(ctx: PageContext): Promise<void> {
   };
   const petCall = (method: string) => invokePanel(PET_PAGE, 'pet', method, [], opts).catch(() => null);
   showPet.addEventListener('click', async () => {
-    // a hidden window comes back by opening it again
-    await petCall('closeWindow');
     await petCall('openWindow');
     setTimeout(() => void refreshPet(), 1500);
   });
