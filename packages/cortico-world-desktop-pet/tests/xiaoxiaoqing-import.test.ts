@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
@@ -28,6 +28,16 @@ it('imports the complete layered figure on an API 2 client with the original bui
     expect(installed.manifest.axes.map(a => a.options.length)).toEqual([1, 2]);
     expect(readFileSync(join(installed.dir, 'body-atlas.png'))).toEqual(readFileSync(join(source, 'body-atlas.png')));
     expect(readFileSync(join(installed.dir, 'head-atlas.png'))).toEqual(readFileSync(join(source, 'head-atlas.png')));
+    const manifest = JSON.parse(readFileSync(join(installed.dir, 'figure.json'), 'utf8'));
+    writeFileSync(join(installed.dir, 'figure.json'), JSON.stringify({ ...manifest, version: '1.0.0' }));
+    const update = await importer.stage(parsed, false);
+    if ('error' in update) throw new Error(update.error);
+    expect(update.problems).toEqual([]);
+    expect(update.packs[0].installed).toBe('1.0.0');
+    expect(await importer.install(update.token, ['xiaoxiaoqing'])).toEqual({ conflicts: ['xiaoxiaoqing'] });
+    expect(await importer.install(update.token, ['xiaoxiaoqing'], ['xiaoxiaoqing'])).toEqual({ installed: ['xiaoxiaoqing'] });
+    expect(packs().filter(p => p.id === 'xiaoxiaoqing')).toHaveLength(1);
+    expect(packs().find(p => p.id === 'xiaoxiaoqing')!.manifest.version).toBe('1.0.1');
   } finally {
     await importer.cancel();
     rmSync(dir, { recursive: true, force: true });

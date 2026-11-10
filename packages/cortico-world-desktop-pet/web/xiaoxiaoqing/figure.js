@@ -40,15 +40,28 @@ export function poseOf(frame, outfit = 'sunflowers') {
   return {
     outfit: outfitOf(outfit), eye, blink, mouth, face, mode,
     headAngle, headX: clamp(Number(look[0]) || 0, -8, 8) * .17,
-    headY: sitting * 8 + Math.sin(t * 1.8) * .3,
+    headY: sitting * 19 + Math.sin(t * 1.8) * .3,
     leftArm: stride * 8 + flap + dance + (hanging ? -12 : 0),
     rightArm: -stride * 8 - flap - dance - (wave ? 65 + wave : 0) + (hanging ? 12 : 0),
-    leftLeg: stride * 13 + sitting * 58,
-    rightLeg: -stride * 13 - sitting * 58,
-    bodyY: sitting * 8, hair: clamp((Number(frame.tilt) || 0) * -.18 + stride * 2, -9, 9),
+    leftLeg: stride * 5,
+    rightLeg: -stride * 5,
+    bodyY: sitting * 19, hair: clamp((Number(frame.tilt) || 0) * -.18 + stride * 2, -9, 9),
     ornament: Math.sin(t * 2.2) * .65 + stride * 2 + (hanging ? Math.sin(t * 5) * 3 : 0),
     sparkle: .78 + .22 * Math.sin(t * 2.4),
   };
+}
+
+/** Preserve a humanoid silhouette while the shared body applies its elastic landing spring.
+ * The shared body documents this group transform and exposes the interpolated facing in frame.
+ * Keep its mirror/turn, translation and rotation; cancel only unequal X/Y stretch.
+ */
+export function shapeCompensation(transform, facing = 1) {
+  const scale = /scale\(([-\d.e]+)[ ,]+([-\d.e]+)\)/i.exec(transform || '');
+  if (!scale || Math.abs(facing) < .02) return [1, 1];
+  const x = Math.abs(Number(scale[1]) / facing), y = Math.abs(Number(scale[2]));
+  if (!(x > 0 && y > 0)) return [1, 1];
+  const uniform = Math.sqrt(x * y);
+  return [uniform / x, uniform / y];
 }
 
 let serial = 0;
@@ -61,6 +74,8 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
   }));
   const uid = `xiaoxiaoqing-${++serial}`;
   let outfit = outfitOf(scheme), mounted = null, nodes = {}, lastT = null, hair = 0, ornament = 0;
+  let shape = { x: 1, y: 1, pivot: 256 };
+  const project = (x, y) => [128 + (x - 128) * shape.x, shape.pivot + (y - shape.pivot) * shape.y];
 
   function mount(parent) {
     const doc = parent.ownerDocument;
@@ -82,7 +97,7 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
       const sheet = sheets[part.atlas];
       const [x, y, w, h] = part.box;
       const wrapper = el('g', { 'data-part': id }, groups[part.group]);
-      const image = el('svg', { x, y, width: w, height: h, viewBox: part.source.join(' '), preserveAspectRatio: 'none', overflow: 'hidden' }, wrapper);
+      const image = el('svg', { x, y, width: w, height: h, viewBox: part.source.join(' '), preserveAspectRatio: 'xMidYMid meet', overflow: 'hidden' }, wrapper);
       const clip = el('clipPath', { id: `${uid}-${id}`, clipPathUnits: 'userSpaceOnUse' }, defs);
       const [sx, sy, sw, sh] = part.source;
       el('rect', { x: sx, y: sy, width: sw, height: sh }, clip);
@@ -107,6 +122,10 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     ornament += (p.ornament - ornament) * k;
     const show = (id, visible) => nodes.parts[id].setAttribute('opacity', visible ? '1' : '0');
     const rotate = (id, angle, x, y) => nodes.parts[id].setAttribute('transform', `rotate(${angle} ${x} ${y})`);
+    const [cx, cy] = shapeCompensation(parent.getAttribute('transform'), frame.facing ?? 1);
+    const pivotY = p.mode === 'drag' ? 36 : 256;
+    shape = { x: cx, y: cy, pivot: pivotY };
+    nodes.root.setAttribute('transform', `translate(128 ${pivotY}) scale(${cx} ${cy}) translate(-128 ${-pivotY})`);
     nodes.root.setAttribute('data-outfit', outfit);
     nodes.root.setAttribute('data-mode', p.mode);
     nodes.root.setAttribute('data-expression', p.face);
@@ -115,14 +134,15 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     nodes.torso.setAttribute('transform', `translate(0 ${p.bodyY})`);
     rotate('hairBack', hair, 128, 29);
     rotate('fringe', hair * .25, 128, 28);
-    rotate('leftArm', p.leftArm, 91, 128);
-    rotate('rightArm', p.rightArm, 166, 128);
-    rotate('leftLeg', p.leftLeg, 115, 190);
-    rotate('rightLeg', p.rightLeg, 143, 190);
-    rotate('ribbonLeft', ornament, 66, 108);
-    rotate('ribbonRight', -ornament, 189, 108);
-    rotate('flowerLeft', ornament * .22, 57, 39);
-    rotate('flowerRight', -ornament * .22, 199, 39);
+    rotate('leftArm', p.leftArm, 110, 128);
+    rotate('rightArm', p.rightArm, 147, 128);
+    // Rotate around the sole: a planted foot stays on the ground and never swings behind the skirt.
+    rotate('leftLeg', p.leftLeg, 119, 256);
+    rotate('rightLeg', p.rightLeg, 139, 256);
+    rotate('ribbonLeft', ornament, 82, 108);
+    rotate('ribbonRight', -ornament, 173, 108);
+    rotate('flowerLeft', ornament * .22, 75, 39);
+    rotate('flowerRight', -ornament * .22, 181, 39);
     show('flowerLeft', outfit === 'sunflowers');
     show('flowerRight', outfit === 'sunflowers');
     show('hat', outfit === 'sunhat');
@@ -142,10 +162,11 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     get scheme() { return `default-${outfit}`; },
     colors: { z: '#bda768' },
     gestures: ['nod', 'shake'],
-    extent: [12, -9, 244, 256],
-    hits: [[128, 67, 77], [128, 165, 45], [128, 227, 29]],
-    anchors: { gaze: [169, 89], tear: [158, 104], tears: [[158, 104], [181, 104]], z: [202, 12], hearts: [80, 184, 26], bubble: [128, -7] },
-    reset() { lastT = null; hair = 0; ornament = 0; },
+    // Native windows crop to extent; include the same compensation used to draw the body.
+    get extent() { return [...project(30, -18), ...project(226, 260)]; },
+    get hits() { return [[128, 67, 62], [128, 165, 39], [128, 227, 25]].map(([x, y, r]) => [...project(x, y), r * Math.max(shape.x, shape.y)]); },
+    get anchors() { return { gaze: project(163, 89), tear: project(153, 104), tears: [project(153, 104), project(176, 104)], z: project(190, 12), hearts: [project(80, 26)[0], project(184, 26)[0], project(80, 26)[1]], bubble: project(128, -7) }; },
+    reset() { lastT = null; hair = 0; ornament = 0; shape = { x: 1, y: 1, pivot: 256 }; },
     dispose() { nodes.root?.remove(); mounted = null; nodes = {}; lastT = null; },
   };
 }
