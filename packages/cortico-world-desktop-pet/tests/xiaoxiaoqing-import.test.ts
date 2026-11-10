@@ -1,0 +1,35 @@
+import { readFileSync, readdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { expect, it } from 'vitest';
+import { zipSync } from 'fflate';
+import { filesFromZip, PackImporter } from '../src/pack-import.ts';
+import { BUILTIN_PACKS, scanPacks } from '../src/packs.ts';
+
+it('imports the complete layered figure on an API 2 client with the original built-in figures', async () => {
+  const source = fileURLToPath(new URL('../web/xiaoxiaoqing/', import.meta.url));
+  const files = Object.fromEntries(readdirSync(source).map(name => ['xiaoxiaoqing/' + name, new Uint8Array(readFileSync(join(source, name)))]));
+  const zip = zipSync(files);
+  const parsed = filesFromZip(zip);
+  if (typeof parsed === 'string') throw new Error(parsed);
+  const dir = mkdtempSync(join(tmpdir(), 'xiaoxiaoqing-import-'));
+  const originalBuiltins = BUILTIN_PACKS.filter(p => !p.base.includes('/xiaoxiaoqing/'));
+  const packs = () => scanPacks(originalBuiltins, [dir]).packs;
+  const importer = new PackImporter({ packDir: () => dir, packs });
+  try {
+    const staged = await importer.stage(parsed, false);
+    if ('error' in staged) throw new Error(staged.error);
+    expect(staged.problems).toEqual([]);
+    expect(staged.packs.map(p => p.id)).toEqual(['xiaoxiaoqing']);
+    expect(await importer.install(staged.token, ['xiaoxiaoqing'])).toEqual({ installed: ['xiaoxiaoqing'] });
+    expect(packs().map(p => [p.id, p.builtin])).toEqual([['coo', true], ['whale', true], ['xiaoxiaoqing', false]]);
+    const installed = packs().find(p => p.id === 'xiaoxiaoqing')!;
+    expect(installed.manifest.axes.map(a => a.options.length)).toEqual([1, 2]);
+    expect(readFileSync(join(installed.dir, 'body-atlas.png'))).toEqual(readFileSync(join(source, 'body-atlas.png')));
+    expect(readFileSync(join(installed.dir, 'head-atlas.png'))).toEqual(readFileSync(join(source, 'head-atlas.png')));
+  } finally {
+    await importer.cancel();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

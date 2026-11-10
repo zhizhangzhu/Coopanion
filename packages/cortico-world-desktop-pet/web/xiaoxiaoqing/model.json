@@ -1,0 +1,365 @@
+{
+  "version": 1,
+  "atlases": [
+    {
+      "file": "body-atlas.png"
+    },
+    {
+      "file": "head-atlas.png"
+    }
+  ],
+  "parts": {
+    "hairBack": {
+      "atlas": 0,
+      "source": [
+        20,
+        845,
+        377,
+        396
+      ],
+      "box": [
+        37,
+        2,
+        182,
+        174
+      ],
+      "group": "back"
+    },
+    "leftLeg": {
+      "atlas": 0,
+      "source": [
+        176,
+        433,
+        90,
+        354
+      ],
+      "box": [
+        104,
+        185,
+        24,
+        71
+      ],
+      "group": "legs"
+    },
+    "rightLeg": {
+      "atlas": 0,
+      "source": [
+        590,
+        433,
+        87,
+        354
+      ],
+      "box": [
+        131,
+        185,
+        24,
+        71
+      ],
+      "group": "legs"
+    },
+    "body": {
+      "atlas": 0,
+      "source": [
+        66,
+        15,
+        313,
+        384
+      ],
+      "box": [
+        76,
+        113,
+        106,
+        92
+      ],
+      "group": "torso"
+    },
+    "leftArm": {
+      "atlas": 0,
+      "source": [
+        499,
+        32,
+        218,
+        335
+      ],
+      "box": [
+        58,
+        124,
+        47,
+        73
+      ],
+      "group": "torso"
+    },
+    "rightArm": {
+      "atlas": 0,
+      "source": [
+        956,
+        34,
+        215,
+        334
+      ],
+      "box": [
+        153,
+        124,
+        47,
+        73
+      ],
+      "group": "torso"
+    },
+    "face": {
+      "atlas": 0,
+      "source": [
+        897,
+        470,
+        292,
+        286
+      ],
+      "box": [
+        58,
+        17,
+        140,
+        99
+      ],
+      "group": "head"
+    },
+    "eye-open": {
+      "atlas": 1,
+      "source": [
+        75,
+        488,
+        250,
+        245
+      ],
+      "box": [
+        151,
+        70,
+        38,
+        38
+      ],
+      "group": "head"
+    },
+    "eye-closed": {
+      "atlas": 1,
+      "source": [
+        436,
+        490,
+        235,
+        205
+      ],
+      "box": [
+        151,
+        70,
+        38,
+        38
+      ],
+      "group": "head"
+    },
+    "eye-half": {
+      "atlas": 1,
+      "source": [
+        783,
+        490,
+        247,
+        248
+      ],
+      "box": [
+        151,
+        70,
+        38,
+        38
+      ],
+      "group": "head"
+    },
+    "eye-wide": {
+      "atlas": 1,
+      "source": [
+        1156,
+        460,
+        257,
+        280
+      ],
+      "box": [
+        151,
+        70,
+        38,
+        38
+      ],
+      "group": "head"
+    },
+    "mouth-neutral": {
+      "atlas": 1,
+      "source": [
+        129,
+        917,
+        110,
+        22
+      ],
+      "box": [
+        120,
+        108,
+        16,
+        3.2
+      ],
+      "group": "head"
+    },
+    "mouth-happy": {
+      "atlas": 1,
+      "source": [
+        487,
+        901,
+        112,
+        76
+      ],
+      "box": [
+        121,
+        109,
+        14,
+        9
+      ],
+      "group": "head"
+    },
+    "mouth-talk": {
+      "atlas": 1,
+      "source": [
+        875,
+        901,
+        57,
+        74
+      ],
+      "box": [
+        123,
+        109,
+        9,
+        10
+      ],
+      "group": "head"
+    },
+    "mouth-worried": {
+      "atlas": 1,
+      "source": [
+        1218,
+        914,
+        120,
+        30
+      ],
+      "box": [
+        119,
+        110,
+        18,
+        5
+      ],
+      "group": "head"
+    },
+    "fringe": {
+      "atlas": 0,
+      "source": [
+        446,
+        866,
+        364,
+        312
+      ],
+      "box": [
+        46,
+        5,
+        171,
+        110
+      ],
+      "group": "head"
+    },
+    "ribbonLeft": {
+      "atlas": 0,
+      "source": [
+        992,
+        871,
+        87,
+        348
+      ],
+      "box": [
+        62,
+        107,
+        10,
+        39
+      ],
+      "group": "head"
+    },
+    "ribbonRight": {
+      "atlas": 0,
+      "source": [
+        992,
+        871,
+        87,
+        348
+      ],
+      "box": [
+        185,
+        107,
+        10,
+        39
+      ],
+      "group": "head"
+    },
+    "flowerLeft": {
+      "atlas": 1,
+      "source": [
+        70,
+        20,
+        240,
+        390
+      ],
+      "box": [
+        25,
+        12,
+        48,
+        78
+      ],
+      "group": "head"
+    },
+    "flowerRight": {
+      "atlas": 1,
+      "source": [
+        430,
+        20,
+        240,
+        390
+      ],
+      "box": [
+        181,
+        12,
+        48,
+        78
+      ],
+      "group": "head"
+    },
+    "hat": {
+      "atlas": 1,
+      "source": [
+        722,
+        80,
+        392,
+        286
+      ],
+      "box": [
+        12,
+        -11,
+        234,
+        110
+      ],
+      "group": "head"
+    },
+    "stars": {
+      "atlas": 1,
+      "source": [
+        1132,
+        134,
+        275,
+        140
+      ],
+      "box": [
+        78,
+        73,
+        37,
+        19
+      ],
+      "group": "head"
+    }
+  }
+}

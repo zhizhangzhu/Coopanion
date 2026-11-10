@@ -1,0 +1,663 @@
+{
+  "manifest": 2,
+  "api": 2,
+  "id": "xiaoxiaoqing",
+  "version": "1.0.0",
+  "name": {
+    "zh": "小小情",
+    "zh-Hant": "小小情",
+    "en": "Xiaoxiaoqing",
+    "ja": "Xiaoxiaoqing",
+    "ko": "Xiaoxiaoqing",
+    "fr": "Xiaoxiaoqing",
+    "de": "Xiaoxiaoqing",
+    "es-419": "Xiaoxiaoqing",
+    "pt-BR": "Xiaoxiaoqing",
+    "it": "Xiaoxiaoqing",
+    "ru": "Xiaoxiaoqing"
+  },
+  "about": {
+    "zh": "银白发、遮眼刘海、浅灰紫瞳，白黄裙装、黑色裤袜与白靴。向日葵款两侧头饰不同；太阳帽款带黄色帽带与刘海星星。无尾巴，是当前 Bot 自己的桌宠化身。",
+    "zh-Hant": "银白发、遮眼刘海、浅灰紫瞳，白黄裙装、黑色裤袜与白靴。向日葵款两侧头饰不同；太阳帽款带黄色帽带与刘海星星。无尾巴，是当前 Bot 自己的桌宠化身。",
+    "en": "A silver-haired chibi body with one grey-lilac eye visible, a white and yellow dress, charcoal tights and white boots. Two outfits: asymmetric gold sunflowers with black ribbons, or a pale sunhat with yellow ribbons and fringe stars. This is the connected bot's own body, without a tail.",
+    "ja": "A silver-haired chibi body with one grey-lilac eye visible, a white and yellow dress, charcoal tights and white boots. Two outfits: asymmetric gold sunflowers with black ribbons, or a pale sunhat with yellow ribbons and fringe stars. This is the connected bot's own body, without a tail.",
+    "ko": "A silver-haired chibi body with one grey-lilac eye visible, a white and yellow dress, charcoal tights and white boots. Two outfits: asymmetric gold sunflowers with black ribbons, or a pale sunhat with yellow ribbons and fringe stars. This is the connected bot's own body, without a tail.",
+    "fr": "A silver-haired chibi body with one grey-lilac eye visible, a white and yellow dress, charcoal tights and white boots. Two outfits: asymmetric gold sunflowers with black ribbons, or a pale sunhat with yellow ribbons and fringe stars. This is the connected bot's own body, without a tail.",
+    "de": "A silver-haired chibi body with one grey-lilac eye visible, a white and yellow dress, charcoal tights and white boots. Two outfits: asymmetric gold sunflowers with black ribbons, or a pale sunhat with yellow ribbons and fringe stars. This is the connected bot's own body, without a tail.",
+    "es-419": "A silver-haired chibi body with one grey-lilac eye visible, a white and yellow dress, charcoal tights and white boots. Two outfits: asymmetric gold sunflowers with black ribbons, or a pale sunhat with yellow ribbons and fringe stars. This is the connected bot's own body, without a tail.",
+    "pt-BR": "A silver-haired chibi body with one grey-lilac eye visible, a white and yellow dress, charcoal tights and white boots. Two outfits: asymmetric gold sunflowers with black ribbons, or a pale sunhat with yellow ribbons and fringe stars. This is the connected bot's own body, without a tail.",
+    "it": "A silver-haired chibi body with one grey-lilac eye visible, a white and yellow dress, charcoal tights and white boots. Two outfits: asymmetric gold sunflowers with black ribbons, or a pale sunhat with yellow ribbons and fringe stars. This is the connected bot's own body, without a tail.",
+    "ru": "A silver-haired chibi body with one grey-lilac eye visible, a white and yellow dress, charcoal tights and white boots. Two outfits: asymmetric gold sunflowers with black ribbons, or a pale sunhat with yellow ribbons and fringe stars. This is the connected bot's own body, without a tail."
+  },
+  "entry": "figure.js",
+  "export": "createXiaoxiaoqingBody",
+  "model": "model.json",
+  "thumb": "thumb.png",
+  "axes": [
+    {
+      "id": "scheme",
+      "name": {
+        "zh": "配色",
+        "zh-Hant": "配色",
+        "en": "Colours",
+        "ja": "カラー",
+        "ko": "색상",
+        "fr": "Couleurs",
+        "de": "Farben",
+        "es-419": "Colores",
+        "pt-BR": "Cores",
+        "it": "Colori",
+        "ru": "Цвета"
+      },
+      "options": [
+        {
+          "id": "default",
+          "name": {
+            "zh": "默认",
+            "zh-Hant": "預設",
+            "en": "Default",
+            "ja": "デフォルト",
+            "ko": "기본",
+            "fr": "Par défaut",
+            "de": "Standard",
+            "es-419": "Predeterminado",
+            "pt-BR": "Padrão",
+            "it": "Predefinito",
+            "ru": "По умолчанию"
+          },
+          "thumb": "thumb.png"
+        }
+      ]
+    },
+    {
+      "id": "outfit",
+      "name": {
+        "zh": "服装",
+        "zh-Hant": "服裝",
+        "en": "Outfit",
+        "ja": "衣装",
+        "ko": "의상",
+        "fr": "Tenue",
+        "de": "Outfit",
+        "es-419": "Atuendo",
+        "pt-BR": "Roupa",
+        "it": "Outfit",
+        "ru": "Наряд"
+      },
+      "options": [
+        {
+          "id": "sunflowers",
+          "name": {
+            "zh": "向日葵款",
+            "zh-Hant": "向日葵款",
+            "en": "Sunflowers",
+            "ja": "ヒマワリ",
+            "ko": "해바라기",
+            "fr": "Tournesols",
+            "de": "Sonnenblumen",
+            "es-419": "Girasoles",
+            "pt-BR": "Girassóis",
+            "it": "Girasoli",
+            "ru": "Подсолнухи"
+          },
+          "thumb": "thumb-sunflowers.png"
+        },
+        {
+          "id": "sunhat",
+          "name": {
+            "zh": "太阳帽款",
+            "zh-Hant": "太陽帽款",
+            "en": "Sunhat",
+            "ja": "サンハット",
+            "ko": "햇빛 모자",
+            "fr": "Chapeau de soleil",
+            "de": "Sonnenhut",
+            "es-419": "Sombrero de sol",
+            "pt-BR": "Chapéu de sol",
+            "it": "Cappello da sole",
+            "ru": "Солнечная шляпа"
+          },
+          "thumb": "thumb-sunhat.png"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "default-sunflowers",
+      "pick": {
+        "scheme": "default",
+        "outfit": "sunflowers"
+      },
+      "accent": "#bda768"
+    },
+    {
+      "id": "default-sunhat",
+      "pick": {
+        "scheme": "default",
+        "outfit": "sunhat"
+      },
+      "accent": "#bda768"
+    }
+  ],
+  "vocab": [
+    {
+      "id": "neutral",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "平静"
+        ]
+      },
+      "about": {
+        "en": "neutral expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "happy",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "开心",
+          "高兴"
+        ]
+      },
+      "about": {
+        "en": "happy expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "wink",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "眨眼"
+        ]
+      },
+      "about": {
+        "en": "wink expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "love",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "喜欢",
+          "爱心"
+        ]
+      },
+      "about": {
+        "en": "love expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "shy",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "害羞"
+        ]
+      },
+      "about": {
+        "en": "shy expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "surprised",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "惊讶",
+          "吃惊"
+        ]
+      },
+      "about": {
+        "en": "surprised expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "angry",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "生气"
+        ]
+      },
+      "about": {
+        "en": "angry expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "sad",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "难过",
+          "伤心"
+        ]
+      },
+      "about": {
+        "en": "sad expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "sleepy",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "犯困",
+          "困"
+        ]
+      },
+      "about": {
+        "en": "sleepy expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "thinking",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "思考",
+          "想想"
+        ]
+      },
+      "about": {
+        "en": "thinking expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "smug",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "得意",
+          "嘚瑟"
+        ]
+      },
+      "about": {
+        "en": "smug expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "pout",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "嘟嘴",
+          "哼"
+        ]
+      },
+      "about": {
+        "en": "pout expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "worried",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "担心",
+          "着急"
+        ]
+      },
+      "about": {
+        "en": "worried expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "determined",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "认真",
+          "坚定"
+        ]
+      },
+      "about": {
+        "en": "determined expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "flustered",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "慌张",
+          "窘"
+        ]
+      },
+      "about": {
+        "en": "flustered expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "scared",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "害怕",
+          "吓到"
+        ]
+      },
+      "about": {
+        "en": "scared expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "excited",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "期待",
+          "星星眼"
+        ]
+      },
+      "about": {
+        "en": "excited expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "cry",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "大哭",
+          "哭"
+        ]
+      },
+      "about": {
+        "en": "cry expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "confused",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "疑惑",
+          "问号"
+        ]
+      },
+      "about": {
+        "en": "confused expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "stand",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "站起",
+          "站"
+        ]
+      },
+      "about": {
+        "en": "stand movement using this body; no tail or fins"
+      },
+      "seconds": 1.2
+    },
+    {
+      "id": "jump",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "跳",
+          "跳起来"
+        ]
+      },
+      "about": {
+        "en": "jump movement using this body; no tail or fins"
+      },
+      "seconds": 1.2
+    },
+    {
+      "id": "hop",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "小跳",
+          "蹦"
+        ]
+      },
+      "about": {
+        "en": "hop movement using this body; no tail or fins"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "look",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "张望",
+          "看看"
+        ]
+      },
+      "about": {
+        "en": "look movement using this body; no tail or fins"
+      },
+      "seconds": 2.7
+    },
+    {
+      "id": "turn",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "转身"
+        ]
+      },
+      "about": {
+        "en": "turn movement using this body; no tail or fins"
+      },
+      "seconds": 0.4
+    },
+    {
+      "id": "nod",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "点头"
+        ]
+      },
+      "about": {
+        "en": "nod movement using this body; no tail or fins"
+      },
+      "seconds": 0.8
+    },
+    {
+      "id": "shake",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "摇头"
+        ]
+      },
+      "about": {
+        "en": "shake movement using this body; no tail or fins"
+      },
+      "seconds": 0.8
+    },
+    {
+      "id": "spin",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "转圈"
+        ]
+      },
+      "about": {
+        "en": "spin movement using this body; no tail or fins"
+      },
+      "seconds": 0.8
+    },
+    {
+      "id": "sit",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "坐下",
+          "坐"
+        ]
+      },
+      "about": {
+        "en": "sit movement using this body; no tail or fins"
+      },
+      "seconds": 0.8,
+      "lasting": true
+    },
+    {
+      "id": "sleep",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "睡觉",
+          "睡"
+        ]
+      },
+      "about": {
+        "en": "sleep movement using this body; no tail or fins"
+      },
+      "seconds": 0.8,
+      "lasting": true
+    },
+    {
+      "id": "dizzy",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "晕",
+          "转晕"
+        ]
+      },
+      "about": {
+        "en": "dizzy movement using this body; no tail or fins"
+      },
+      "seconds": 3.2
+    },
+    {
+      "id": "walk",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "走走",
+          "散步"
+        ]
+      },
+      "about": {
+        "en": "walk movement using this body; no tail or fins"
+      },
+      "seconds": 12
+    },
+    {
+      "id": "run",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "跑",
+          "跑起来"
+        ]
+      },
+      "about": {
+        "en": "run movement using this body; no tail or fins"
+      },
+      "seconds": 12
+    },
+    {
+      "id": "wave",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "招手",
+          "打招呼"
+        ]
+      },
+      "about": {
+        "en": "wave movement using this body; no tail or fins"
+      },
+      "seconds": 1.7
+    },
+    {
+      "id": "bow",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "鞠躬"
+        ]
+      },
+      "about": {
+        "en": "bow movement using this body; no tail or fins"
+      },
+      "seconds": 1.7
+    },
+    {
+      "id": "shiver",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "发抖",
+          "哆嗦"
+        ]
+      },
+      "about": {
+        "en": "shiver movement using this body; no tail or fins"
+      },
+      "seconds": 1.9
+    },
+    {
+      "id": "flap",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "扑腾",
+          "激动"
+        ]
+      },
+      "about": {
+        "en": "flap movement using this body; no tail or fins"
+      },
+      "seconds": 1.5
+    },
+    {
+      "id": "dance",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "跳舞",
+          "摇摆"
+        ]
+      },
+      "about": {
+        "en": "dance movement using this body; no tail or fins"
+      },
+      "seconds": 3.4
+    }
+  ],
+  "can": {
+    "walk": true
+  },
+  "voice": {
+    "pitch": 1
+  },
+  "author": "AstrBot desktop project"
+}

@@ -1,0 +1,13 @@
+{
+  "format": 1,
+  "created_for": "Xiaoxiaoqing desktop figure",
+  "source": "Project-generated layered production artwork from operator-approved appearance references",
+  "generator": "built-in image_gen",
+  "references": "Two operator-approved flattened appearance drawings; originals remain outside the source repository",
+  "atlases": {
+    "body-atlas.png": "b42eb5364b2bfdaeb444416584d2cad06fbe1a1baefb006005d794b7b939aa99",
+    "head-atlas.png": "1bcc2a40d79b04dd5029b18539817be929feb3326d994bcaf9bd873442d1d74b"
+  },
+  "layer_layout": "model.json",
+  "original_figures_modified": false
+}
