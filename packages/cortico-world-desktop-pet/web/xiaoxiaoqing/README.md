@@ -1,21 +1,23 @@
 # `figure.js` / `portrait.js` / `model.json` — 小小情分层形象
 
-独立形象 ID：`xiaoxiaoqing`。默认配色只有 `default`；服装为 `sunflowers`（向日葵款）与 `sunhat`（太阳帽款）。预设分别为 `default-sunflowers`、`default-sunhat`。形象包当前版本为 `1.3.0`。安装或加载此包不会修改 Coo、大肥鱼或当前装扮选择。
+独立形象 ID：`xiaoxiaoqing`，版本 `1.4.0`，形象包 API 2。只有 `default` 配色。头饰可选向日葵、太阳帽或无头饰，刘海星星可单独开启或关闭。原有 Coo、大肥鱼及已保存的形象选择保留。
 
-`body-atlas.png` 与 `head-atlas.png` 是根据已确认外观制作的分层素材。`model.json` 记录每个部件的裁切区域、绘制区域与分组。`portrait-sunflowers.png` 与 `portrait-sunhat.png` 是此前生成并确认的原图，按原字节保存。`portrait.js` 以同一缩放裁切头部、后发和脖子；静止睁眼与嘴形直接使用原图像素。动作关节和遮挡处仍使用补绘图层，身体不是原图的整图贴片。
+`shared-head.png` 是同一张略微朝右侧身的银白发头部，包含头发、可见眼睛、肤色与脖子。所有装扮使用同一缩放、同一五官锚点和同一身体；向日葵、太阳帽与刘海星星分别叠加。朝左时沿用共享身体的水平转向。`portrait-sunflowers.png` 与 `portrait-sunhat.png` 保留此前确认的原图字节，太阳帽从后者单独裁切。`body-atlas.png` 提供裙装和手臂，`head-atlas.png` 提供眼部表情和独立配饰，`walking-legs.png` 提供脚尖同向的近远腿，`seated.png` 提供裙摆铺地、双腿向前伸出的坐姿身体。生成来源和 SHA-256 见 `assets.json`。
 
-运行时复用 `kit.createBody`，由它处理移动、跳跃、拖拽、触摸、碰撞、动作完成和移动到达回执。绘制器控制前后发、脸、眼、嘴、袖子、腿、饰带与头饰。20 个表情（含「可怜」）使用原眼图层与独立的挤眼、爱心眼、旋转晕眩眼、睡眼、眉形、腮红、汗滴、泪痕及提示符。额外处理被拎起、腾空、落地、晕眩后回神、睡醒和倾听状态。动作的节奏与语义参照鲸鱼形象：拖拽时挣动手脚，头发与饰物跟随惯性；奔跑时双臂后摆，点头、摇头、挥手、鞠躬、发抖、扑腾和跳舞各自驱动对应部件。两套服装切换保留同一身体和动作状态。部件按原始宽高比绘制；表情变化仅遮罩替换眼睛、嘴巴的小范围区域，按各原图的眼睛与嘴部锚点定位；可见眼部裁切路径保留刘海遮挡。头颈旋转轴位于下颌与领口交界，原图脖子跨过下颌和两种姿态的领口。「可怜」使用低垂眼皮、含泪高光与小幅下弯嘴，不产生大哭泪滴。绘制器抵消共享身体的非等比挤压，并按当前部件姿势计算原生窗口裁切边界。坐姿与睡姿使用 `seated.png`：裙摆铺地，双腿沿地面向前伸出；起坐过渡切换站姿腿与坐姿图层，触摸区域和窗口边界随身体下降更新。尾巴、鳍的表现转由头发、饰带和手臂承担。
+`model.json` 记录每个部件的裁切、绘制区域、关节和遮挡关系。`portrait.js` 分离前发、后发和脖子，仅在表情变化时遮罩替换可见眼部。共用头图的嘴部为空白，所有嘴形直接使用透明 SVG 线条，避免叠加嘴部贴片的边框。拎起时可见眼睛向鼻子内侧挤闭，两种朝向保持一致。
 
-新版装扮页会显示此内置形象。现有支持形象包 API 2 的客户端也可在「装扮 → 导入」选择本目录打包的 ZIP；导入后选择「小小情」，原有形象仍可选择。不要将本包覆盖到 `whale/` 或 `coo/`。
+运行时复用 `kit.createBody` 的输入、步态、动作阶段、触摸、碰撞与完成回执。腿部从髋部摆动，鞋子绕脚踝反向补偿，脚底随共享步态抬起和落地。20 个表情（含「可怜」）及手势、拖拽、腾空、落地、睡醒、倾听等状态共用同一绘制器。拖拽时手脚挣动、头部和饰物跟随惯性；坐下与睡眠使用独立的贴地坐姿。部件保持原始宽高比，绘制器抵消共享身体的非等比挤压，并按当前姿态更新原生窗口裁切范围。
 
-本项目生成的素材及图层布局见 `assets.json`。运行 `pnpm exec tsx scripts/preview-xiaoxiaoqing.ts` 可生成离线动画预览，使用真实绘制器和身体组件，包含表情、动作、切装、指针互动与拖拽演示；预览不连接 QQ、AstrBot 或模型。
+## 导入与兼容
+
+在「装扮 → 导入」选择本目录打包的 ZIP，确认替换旧版小小情包，再选择小小情。原有 `default-sunflowers`、`default-sunhat` 预设 ID 保留，分别对应向日葵无星星、太阳帽带星星。新增头饰与星星组合兼容按轴拼接的配置，不需要修改服务端或配对。不要覆盖 `whale/` 或 `coo/`。
+
+运行 `pnpm exec tsx scripts/preview-xiaoxiaoqing.ts` 生成离线动画预览，包含真实绘制器、20 种表情、18 种动作、左右行走、独立配饰选择与拖拽演示，不连接 QQ、AstrBot 或模型。
 
 ## English
 
-An independent API 2 figure with one colour scheme and two outfits. It uses the shared body for motion, touch and delivery receipts, and independently transforms the layered hair, face, arms, legs and accessories. Approved head images are copied without modification. SVG clipping separates their front, back hair and neck at one uniform scale. Neutral eyes, mouth, fringe and hat keep the approved pixels; expression changes replace only their masked facial regions. Generated joints and hidden surfaces support the animated body.
+Independent API 2 figure, version 1.4.0, with one default colour. Headwear (sunflowers, sunhat or none) and fringe stars are separate choices. Every combination shares one slightly turned head, skin, neck, body and facial anchors. The shared body mirrors the figure for leftward facing. Original approved drawings remain unchanged; the hat is clipped from the approved hat drawing.
 
-Version 1.3.0 follows the whale figure’s facial semantics, gesture timing and held/airborne/landing transitions. Dragging squints the visible eye, opens the mouth, shows sweat and animates the arms, legs, hair and ornaments. Hearts, spirals, sleeping lids, brows, blush and expression effects supplement the original sprites. Tail and fin motion is adapted to hair, ribbons and arms; seated poses use a dedicated floor-level skirt and extended-leg sprite. A separate pleading face adds watery highlights without the crying particle emitter.
+The shared head has a blank mouth region. Transparent SVG paths render every mouth without raster patch edges. The held squint points inward toward the nose in either direction. Near and far legs share the same toe direction, swing about the hips and counter-rotate boots about the ankles to follow the shared gait. Seated legs extend along the floor. Twenty expressions, eighteen motions and held/airborne/landing transitions use the actual shared body, including touch and motion receipts. Parts retain their source aspect ratios; silhouette bounds track the current pose.
 
-Parts retain their source aspect ratios. Expression variants follow each approved portrait’s own eye and mouth anchors and its visible-eye clipping paths. The original neck bridges the jaw and collar in standing and seated poses. Seated legs extend along the floor; the renderer cancels unequal whole-body stretch and updates the native window crop with it.
-
-On clients without the bundled figure, import its ZIP through Dress up → Import. Existing figure directories and selections are preserved. The offline preview built by `scripts/preview-xiaoxiaoqing.ts` uses the actual renderer and shared body without connecting to QQ or a model.
+Import the ZIP through Dress up → Import and confirm replacing the older Xiaoxiaoqing pack. Existing figure choices and both original preset IDs remain valid. The offline preview includes independent accessory controls and both walking directions. Asset provenance and checksums are in `assets.json`.

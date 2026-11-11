@@ -2,7 +2,7 @@
   "manifest": 2,
   "api": 2,
   "id": "xiaoxiaoqing",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "name": {
     "zh": "小小情",
     "zh-Hant": "小小情",
@@ -70,19 +70,19 @@
       ]
     },
     {
-      "id": "outfit",
+      "id": "headwear",
       "name": {
-        "zh": "服装",
-        "zh-Hant": "服裝",
-        "en": "Outfit",
-        "ja": "衣装",
-        "ko": "의상",
-        "fr": "Tenue",
-        "de": "Outfit",
-        "es-419": "Atuendo",
-        "pt-BR": "Roupa",
-        "it": "Outfit",
-        "ru": "Наряд"
+        "zh": "头饰",
+        "zh-Hant": "頭飾",
+        "en": "Headwear",
+        "ja": "頭飾り",
+        "ko": "머리 장식",
+        "fr": "Coiffure",
+        "de": "Kopfschmuck",
+        "es-419": "Tocado",
+        "pt-BR": "Adorno de cabeça",
+        "it": "Copricapo",
+        "ru": "Головной убор"
       },
       "options": [
         {
@@ -118,6 +118,75 @@
             "ru": "Солнечная шляпа"
           },
           "thumb": "thumb-sunhat.png"
+        },
+        {
+          "id": "none",
+          "name": {
+            "zh": "无",
+            "zh-Hant": "無",
+            "en": "None",
+            "ja": "なし",
+            "ko": "없음",
+            "fr": "Aucun",
+            "de": "Keine",
+            "es-419": "Ninguno",
+            "pt-BR": "Nenhum",
+            "it": "Nessuno",
+            "ru": "Нет"
+          },
+          "thumb": "thumb-none.png"
+        }
+      ]
+    },
+    {
+      "id": "stars",
+      "name": {
+        "zh": "星饰",
+        "zh-Hant": "星飾",
+        "en": "Hair stars",
+        "ja": "星飾り",
+        "ko": "별 장식",
+        "fr": "Étoiles",
+        "de": "Haarsterne",
+        "es-419": "Estrellas",
+        "pt-BR": "Estrelas",
+        "it": "Stelle",
+        "ru": "Звёздочки"
+      },
+      "options": [
+        {
+          "id": "none",
+          "name": {
+            "zh": "无",
+            "zh-Hant": "無",
+            "en": "None",
+            "ja": "なし",
+            "ko": "없음",
+            "fr": "Aucun",
+            "de": "Keine",
+            "es-419": "Ninguno",
+            "pt-BR": "Nenhum",
+            "it": "Nessuno",
+            "ru": "Нет"
+          },
+          "thumb": "thumb-none.png"
+        },
+        {
+          "id": "stars",
+          "name": {
+            "zh": "五角星",
+            "zh-Hant": "五角星",
+            "en": "Stars",
+            "ja": "星",
+            "ko": "별",
+            "fr": "Étoiles",
+            "de": "Sterne",
+            "es-419": "Estrellas",
+            "pt-BR": "Estrelas",
+            "it": "Stelle",
+            "ru": "Звёзды"
+          },
+          "thumb": "thumb-stars.png"
         }
       ]
     }
@@ -127,7 +196,26 @@
       "id": "default-sunflowers",
       "pick": {
         "scheme": "default",
-        "outfit": "sunflowers"
+        "headwear": "sunflowers",
+        "stars": "none"
+      },
+      "accent": "#bda768"
+    },
+    {
+      "id": "default-sunflowers-stars",
+      "pick": {
+        "scheme": "default",
+        "headwear": "sunflowers",
+        "stars": "stars"
+      },
+      "accent": "#bda768"
+    },
+    {
+      "id": "default-sunhat-plain",
+      "pick": {
+        "scheme": "default",
+        "headwear": "sunhat",
+        "stars": "none"
       },
       "accent": "#bda768"
     },
@@ -135,7 +223,26 @@
       "id": "default-sunhat",
       "pick": {
         "scheme": "default",
-        "outfit": "sunhat"
+        "headwear": "sunhat",
+        "stars": "stars"
+      },
+      "accent": "#bda768"
+    },
+    {
+      "id": "default-none",
+      "pick": {
+        "scheme": "default",
+        "headwear": "none",
+        "stars": "none"
+      },
+      "accent": "#bda768"
+    },
+    {
+      "id": "default-none-stars",
+      "pick": {
+        "scheme": "default",
+        "headwear": "none",
+        "stars": "stars"
       },
       "accent": "#bda768"
     }

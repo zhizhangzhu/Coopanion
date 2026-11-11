@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { JSDOM } from 'jsdom';
-import { createXiaoxiaoqingFigure, createXiaoxiaoqingBody, outfitOf, poseOf, faceOf, shapeCompensation } from '../packages/cortico-world-desktop-pet/web/xiaoxiaoqing/figure.js';
+import { createXiaoxiaoqingFigure, createXiaoxiaoqingBody, outfitOf, appearanceOf, schemeOf, poseOf, faceOf, shapeCompensation, legTransform } from '../packages/cortico-world-desktop-pet/web/xiaoxiaoqing/figure.js';
 import * as kit from '../packages/cortico-world-desktop-pet/web/kit/body.js';
 
 const base = new URL('../packages/cortico-world-desktop-pet/web/xiaoxiaoqing/', import.meta.url);
@@ -14,9 +14,9 @@ const options = () => ({ model, scheme: 'default-sunflowers', asset: p => new UR
 } });
 
 describe('Xiaoxiaoqing layered figure', () => {
-  it('has one colour and two outfits without altering existing pack IDs', () => {
+  it('has one colour with independent headwear and stars without altering existing pack IDs', () => {
     expect(manifest.id).toBe('xiaoxiaoqing');
-    expect(manifest.axes.map(a => a.options.map(o => o.id))).toEqual([['default'], ['sunflowers', 'sunhat']]);
+    expect(manifest.axes.map(a => a.options.map(o => o.id))).toEqual([['default'], ['sunflowers', 'sunhat', 'none'], ['none', 'stars']]);
     for (const a of manifest.axes) for (const o of a.options) expect(existsSync(new URL(o.thumb, base))).toBe(true);
     expect(outfitOf('default-sunhat')).toBe('sunhat');
     expect(outfitOf('missing')).toBe('sunflowers');
@@ -45,28 +45,73 @@ describe('Xiaoxiaoqing layered figure', () => {
     expect(poseOf({ mode: 'stand', sit: 0 }).seated).toBe(0);
   });
 
-  it('uses approved head pixels at rest and only substitutes expression regions', async () => {
+  it('shares the exact head, skin and facial anchors across all accessory combinations', async () => {
     const doc = new JSDOM('<svg><g></g></svg>').window.document;
     const g = doc.querySelector('g');
     const figure = await createXiaoxiaoqingFigure(base, options());
-    for (const outfit of ['sunflowers', 'sunhat']) {
-      figure.setScheme('default-' + outfit);
+    let original;
+    for (const preset of manifest.presets) {
+      const appearance = appearanceOf(preset.id);
+      expect(schemeOf(appearance)).toBe(preset.id);
+      expect(appearance).toEqual({ headwear: preset.pick.headwear, stars: preset.pick.stars === 'stars' });
+      expect(appearanceOf(manifest.axes.map(a => preset.pick[a.id]).join('-'))).toEqual(appearance);
+      figure.setScheme(preset.id);
       figure.draw(g, {}, { t: 0, face: 'neutral' });
-      const portrait = g.querySelector(`[data-portrait="${outfit}"]`);
-      expect(portrait.getAttribute('opacity')).toBe('1');
-      expect(portrait.querySelector('image').getAttribute('href')).toContain('portrait-' + outfit + '.png');
-      expect(g.querySelector('[data-part="eye-open"]').getAttribute('opacity')).toBe('0');
-      expect(g.querySelector('[data-part="mouth-neutral"]').getAttribute('opacity')).toBe('0');
-      const spec = model.portraits[outfit];
+      const portrait = g.querySelector('[data-portrait="shared"]');
+      if (original) expect(portrait).toBe(original);
+      original = portrait;
+      expect(g.querySelectorAll('[data-portrait]')).toHaveLength(1);
+      expect(portrait.querySelector('image').getAttribute('href')).toContain('shared-head.png');
+      expect(g.querySelector('[data-part="hat"]').getAttribute('opacity')).toBe(appearance.headwear === 'sunhat' ? '1' : '0');
+      expect(g.querySelector('[data-part="flowerLeft"]').getAttribute('opacity')).toBe(appearance.headwear === 'sunflowers' ? '1' : '0');
+      expect(Number(g.querySelector('[data-part="stars"]').getAttribute('opacity')) > 0).toBe(appearance.stars);
+      const spec = model.portraits.shared;
       for (let i = 0; i < 2; i++) expect(figure.anchors.gaze[i]).toBeCloseTo(spec.origin[i] + spec.gaze[i] * spec.scale, 9);
       const eyeMask = doc.getElementById(portrait.querySelector('image').getAttribute('mask').slice(5, -1));
       expect(eyeMask.querySelector('path').getAttribute('opacity')).toBe('0');
+      for (const face of [...kit.KIT_EXPRESSIONS, 'dragged', 'pitiful']) {
+        figure.draw(g, {}, { t: 0, face });
+        for (const id of ['neutral', 'happy', 'talk', 'worried']) expect(g.querySelector(`[data-part="mouth-${id}"]`).getAttribute('opacity')).toBe('0');
+        expect(g.querySelector('[data-mouth-layer] image')).toBeNull();
+        expect(g.querySelector('[data-mouth-layer]').getAttribute('transform')).toBe(`translate(${spec.origin.map((v, i) => v + spec.mouthAnchor[i] * spec.scale).join(' ')})`);
+      }
       figure.draw(g, {}, { t: 0, face: 'happy' });
       expect(eyeMask.querySelector('path').getAttribute('opacity')).toBe('1');
-      expect(g.querySelector('[data-group="eye-sprites"]').getAttribute('clip-path')).toContain(outfit + '-visible-eye');
+      expect(g.querySelector('[data-group="eye-sprites"]').getAttribute('clip-path')).toContain('shared-visible-eye');
       const clip = doc.getElementById(g.querySelector('[data-group="eye-sprites"]').getAttribute('clip-path').slice(5, -1));
       expect(clip.children.length).toBeGreaterThan(0);
       for (const child of clip.children) expect(['path', 'rect', 'circle', 'ellipse']).toContain(child.tagName);
+    }
+    figure.dispose();
+  });
+
+  it('swings legs from the hips and keeps both soles level throughout a walk cycle', () => {
+    for (let phase = 0; phase < 40; phase++) {
+      const pose = poseOf({ mode: 'walk', t: phase / 40 });
+      for (const [id, angle, lift] of [['leftLeg', pose.leftLeg, pose.leftFootY], ['rightLeg', pose.rightLeg, pose.rightFootY]]) {
+        const part = model.parts[id], leg = legTransform(part, angle, lift, true);
+        expect(part.pivot[1]).toBe(part.box[1]);
+        expect(angle + leg.bootAngle).toBeCloseTo(0, 9);
+        const [hx, hy] = part.pivot, [ax, ay] = part.ankle;
+        const r = angle * Math.PI / 180;
+        const soleY = leg.y + hy + (ax - hx) * Math.sin(r) + (ay - hy) * Math.cos(r) + part.sole[1] - ay;
+        expect(soleY).toBeCloseTo(256 + lift, 9);
+        expect(soleY).toBeLessThanOrEqual(256);
+      }
+    }
+  });
+
+  it('points the held squeezed eyelid inward toward the nose, including when mirrored', async () => {
+    const doc = new JSDOM('<svg><g></g></svg>').window.document;
+    const g = doc.querySelector('g');
+    const figure = await createXiaoxiaoqingFigure(base, options());
+    for (const facing of [-1, 1]) {
+      figure.draw(g, {}, { face: 'dragged', mode: 'drag', facing, t: 0 });
+      const lid = g.querySelector('[data-fx="squeezed"]');
+      const points = lid.getAttribute('d').match(/-?\d+/g).map(Number);
+      const [outer, tip] = [points[0] * facing, points[2] * facing];
+      expect((outer - tip) * facing).toBeGreaterThan(0);
+      expect(lid.getAttribute('opacity')).toBe('1');
     }
     figure.dispose();
   });
@@ -143,7 +188,7 @@ describe('Xiaoxiaoqing layered figure', () => {
     expect(g.querySelector('[data-part="hat"]').getAttribute('opacity')).toBe('0');
     figure.setScheme('default-sunhat');
     figure.draw(g, {}, { t: 1, face: 'happy', blink: 1 });
-    expect(g.querySelector('[data-portrait="sunhat"]').getAttribute('opacity')).toBe('1');
+    expect(g.querySelectorAll('[data-portrait="shared"]')).toHaveLength(1);
     expect(g.querySelector('[data-part="flowerLeft"]').getAttribute('opacity')).toBe('0');
     expect(g.querySelector('[data-part="eye-closed"]').getAttribute('opacity')).toBe('1');
     // A landing spring changes the native window crop together with the drawn silhouette.

@@ -9,7 +9,9 @@
     "head-atlas.png": "1bcc2a40d79b04dd5029b18539817be929feb3326d994bcaf9bd873442d1d74b",
     "seated.png": "4df8b1b9eb77c8d4fe6605fbd9117922f20f855733799b29d885a2c642405459",
     "portrait-sunflowers.png": "40b58c9576abf590f24d355b920480317e59e2d52142589fe8187f445c847b2b",
-    "portrait-sunhat.png": "223310186767e6c210d2fa5ad3f88e989f3a9a638787ad6189820a54bab6b0b2"
+    "portrait-sunhat.png": "223310186767e6c210d2fa5ad3f88e989f3a9a638787ad6189820a54bab6b0b2",
+    "shared-head.png": "846cc671b05611167ba9584c24c1d36b2f8f227000ac41c6a9a47143c00ccd67",
+    "walking-legs.png": "321d4a3ed02aa42ff95ce17ee9fb6d99af88ecc21a0a7e5ed1348add2c09d156"
   },
   "layer_layout": "model.json",
   "original_figures_modified": false,
@@ -24,14 +26,27 @@
       "sha256": "40b58c9576abf590f24d355b920480317e59e2d52142589fe8187f445c847b2b",
       "copied_without_edit": true,
       "source": "Project-generated, operator-approved third appearance version",
-      "rendering": "SVG clipping and masking in portrait.js; neutral facial pixels and hat retain their source proportions"
+      "rendering": "Source appearance reference, retained unchanged; headwear is now isolated over shared-head.png"
     },
     "sunhat": {
       "file": "portrait-sunhat.png",
       "sha256": "223310186767e6c210d2fa5ad3f88e989f3a9a638787ad6189820a54bab6b0b2",
       "copied_without_edit": true,
       "source": "Project-generated, operator-approved sunhat appearance version",
-      "rendering": "SVG clipping and masking in portrait.js; neutral facial pixels and hat retain their source proportions"
+      "rendering": "SVG clipping isolates the approved hat over shared-head.png; the original face is not rendered"
     }
+  },
+  "shared_head": {
+    "file": "shared-head.png",
+    "generator": "built-in image_gen",
+    "references": "Project-generated approved third appearance and layered head atlas",
+    "prompt": "Preserve silver-white fringe covering viewer-left eye, grey-lilac visible eye, long back hair and yellow hanging ribbons; slight 12–15 degree turn toward image right; one shared head, skin and small bare neck; no headwear, flowers, stars, body or mouth marks; transparent background."
+  },
+  "walking_legs": {
+    "file": "walking-legs.png",
+    "generator": "built-in image_gen",
+    "references": "Project-generated costume atlas",
+    "prompt": "Two separated near/far charcoal-tights leg sprites, white U-trim ankle boots in subtle three-quarter view toward image right; both toes point parallel right, no inward or outward splay; no torso or labels; transparent background.",
+    "rendering": "Hip rotation and ankle counter-rotation; same sprites for every accessory combination."
   }
 }
