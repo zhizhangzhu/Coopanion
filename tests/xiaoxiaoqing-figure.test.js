@@ -1,4 +1,4 @@
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { poseOf, faceOf, appearanceOf, schemeOf, outfitOf, shapeCompensation } from '../packages/cortico-world-desktop-pet/web/xiaoxiaoqing/figure.js';
 import { masterPoint, sleevePoint, rotate, frameGeometry } from '../packages/cortico-world-desktop-pet/web/xiaoxiaoqing/geometry.js';
@@ -23,8 +23,17 @@ describe('registered Xiaoxiaoqing master',()=>{
       expect(part.box[3]).toBeCloseTo(part.source[3]*model.scale,9);
     }
     expect(model.portraits).toBeUndefined();
+    const used=new Set([0,1,...Object.values(model.parts).map(p=>p.atlas??0),...Object.values(model.accessories).map(p=>p.atlas)]);
+    expect(used.size).toBe(model.atlases.length);
+    const pngs=new Set([...model.atlases.map(a=>a.file),manifest.thumb,...manifest.axes.flatMap(a=>a.options.map(o=>o.thumb))]);
+    expect(readdirSync(base).filter(name=>name.endsWith('.png')).sort()).toEqual([...pngs].sort());
     const images=model.atlases.slice(0,2).map(a=>readFileSync(new URL(a.file,base)));
     expect(images.map(b=>[b.readUInt32BE(16),b.readUInt32BE(20)])).toEqual([[1179,1334],[1179,1334]]);
+  });
+  it('splits the hat underside behind the head while retaining front ribbon cutouts',()=>{
+    const front=model.accessories.hat,back=model.accessories.hatBack;
+    expect(back.layer).toBe('behind-head');expect(front.box).toEqual(back.box);expect(front.source).toEqual(back.source);expect(front.atlas).toBe(back.atlas);
+    expect(front.path).toContain(back.path);expect(front.fillRule).toBe('evenodd');expect(front.details).toHaveLength(2);
   });
   it('leaves the registered geometry unchanged in the neutral standing pose',()=>{
     const pose=poseOf({t:0,mode:'idle',face:'neutral'}),frame=frameGeometry(model,pose);
@@ -54,7 +63,7 @@ describe('registered Xiaoxiaoqing master',()=>{
     expect(model.parts.rightArm.box[3]).toBeGreaterThan(model.parts.leftArm.box[3]*.8);
     expect(model.atlases[model.parts.rightArm.atlas].file).toBe('far-arm.png');
     expect(model.parts.bodyCover.z).toBeGreaterThan(model.parts.rightArm.z);
-    expect(model.parts.bodyCover.atlas).toBe(4);
+    expect(model.atlases[model.parts.bodyCover.atlas].file).toBe('master-underlay.png');
   });
   it('moves features with the same head field used by the actual body mesh',()=>{
     for(const face of [...kit.KIT_EXPRESSIONS,'dragged','pitiful'])for(const sit of [0,1]){

@@ -1,0 +1,109 @@
+{
+  "source": "Historical project-generated production artwork retained outside distributed figure assets",
+  "atlases": {
+    "body-atlas.png": "b42eb5364b2bfdaeb444416584d2cad06fbe1a1baefb006005d794b7b939aa99",
+    "seated.png": "4df8b1b9eb77c8d4fe6605fbd9117922f20f855733799b29d885a2c642405459",
+    "portrait-sunflowers.png": "40b58c9576abf590f24d355b920480317e59e2d52142589fe8187f445c847b2b",
+    "portrait-sunhat.png": "223310186767e6c210d2fa5ad3f88e989f3a9a638787ad6189820a54bab6b0b2",
+    "shared-head.png": "846cc671b05611167ba9584c24c1d36b2f8f227000ac41c6a9a47143c00ccd67",
+    "walking-legs.png": "321d4a3ed02aa42ff95ce17ee9fb6d99af88ecc21a0a7e5ed1348add2c09d156",
+    "directional-heads.png": "ae4d52ab67534eafdf197c485909056bbfd1097fb0a02f7a976ecbbac6c1546b",
+    "side-body.png": "e5fa3945df79f095c18432eea621f78666d71a4fe7b1963e880b12d25b459344"
+  },
+  "provenance": {
+    "format": 1,
+    "created_for": "Xiaoxiaoqing desktop figure",
+    "source": "Project-generated layered production artwork from operator-approved appearance references",
+    "generator": "built-in image_gen",
+    "references": "Two operator-approved flattened appearance drawings; originals remain outside the source repository",
+    "atlases": {
+      "head-atlas.png": "1bcc2a40d79b04dd5029b18539817be929feb3326d994bcaf9bd873442d1d74b",
+      "master-reference.png": "e42df43dca5cb754ff2f79a50831ea99534ec1c34b6f0045b6d93648f2c65938",
+      "master-clean.png": "b33ded0a63f48fa336d8f2a566f17b5564ff45c4f7617143f6ba5154776afbc8",
+      "master-underlay.png": "680c9652341662ce84a8d1184557d4de46dd3dc24c64d732a3761e477a76ec20",
+      "far-arm.png": "9b85a8ea64cb1dba71fa28357b48068b73dc3db2a337a6adef06529ab826e3eb",
+      "sunhat-left-bow.png": "e2342e19d6f38382439273c0b28e8c5b6ada5c2d0c995062ae89dd254deb8e92"
+    },
+    "layer_layout": "model.json",
+    "original_figures_modified": false,
+    "seated_sprite": {
+      "generator": "built-in image_gen",
+      "references": "Existing generated body atlas for clothing; existing whale sitting layer for pose only",
+      "prompt": "Same white/golden dress and charcoal tights; floor sitting with skirt spread on ground and both legs extended forward to the right, white boots low along ground; torso to neck only, separate arms/head, transparent background; not kneeling or squatting."
+    },
+    "approved_portraits": {
+      "sunflowers": {
+        "file": "portrait-sunflowers.png",
+        "sha256": "40b58c9576abf590f24d355b920480317e59e2d52142589fe8187f445c847b2b",
+        "copied_without_edit": true,
+        "source": "Project-generated, operator-approved third appearance version",
+        "rendering": "Historical appearance reference retained unchanged; runtime uses the registered master and independent flower props."
+      },
+      "sunhat": {
+        "file": "portrait-sunhat.png",
+        "sha256": "223310186767e6c210d2fa5ad3f88e989f3a9a638787ad6189820a54bab6b0b2",
+        "copied_without_edit": true,
+        "source": "Project-generated, operator-approved sunhat appearance version",
+        "rendering": "SVG clipping isolates the approved hat over the registered master; the original portrait face is not rendered."
+      }
+    },
+    "shared_head": {
+      "file": "shared-head.png",
+      "generator": "built-in image_gen",
+      "references": "Project-generated approved third appearance and layered head atlas",
+      "prompt": "Preserve silver-white fringe covering viewer-left eye, grey-lilac visible eye, long back hair and yellow hanging ribbons; slight 12–15 degree turn toward image right; one shared head, skin and small bare neck; no headwear, flowers, stars, body or mouth marks; transparent background.",
+      "rendering": "Historical production asset retained for traceability; not loaded by the 1.6.0 renderer."
+    },
+    "walking_legs": {
+      "file": "walking-legs.png",
+      "generator": "built-in image_gen",
+      "references": "Project-generated costume atlas",
+      "prompt": "Two separated near/far charcoal-tights leg sprites, white U-trim ankle boots in subtle three-quarter view toward image right; both toes point parallel right, no inward or outward splay; no torso or labels; transparent background.",
+      "rendering": "Historical production asset retained for traceability; not loaded by the 1.6.0 renderer."
+    },
+    "directional_heads": {
+      "file": "directional-heads.png",
+      "generator": "built-in image_gen",
+      "references": [
+        "Project-generated shared-head.png for character identity and shading",
+        "Existing whale thumbnail for three-quarter angle only"
+      ],
+      "prompt": "Two separately drawn head-and-hair sprites at matching scale, about 30 degrees facing right and left; preserve silver-white asymmetrical long fringe covering one eye, grey-lilac character palette, yellow hanging ribbons and small bare neck. Clean blank facial skin with no eyes, brows, lashes or mouth; no headwear, body, ears or labels. Genuine transparent background.",
+      "rendering": "Historical production asset retained for traceability; not loaded by the 1.6.0 renderer."
+    },
+    "perspective_body": {
+      "file": "side-body.png",
+      "generator": "built-in image_gen",
+      "references": [
+        "Project-generated body-atlas.png for the approved costume",
+        "Existing whale thumbnail for body perspective only"
+      ],
+      "prompt": "Coherent three-quarter body facing right. Four separated transparent sprites: white/gold headless torso with cyan lining, triangular chest ornaments and filled round shoulder-cap joints; larger near bell sleeve with small hand in three-quarter view and padded upper hinge; smaller receding far sleeve with partly side-on fingers; same costume in floor-seated pose with legs extended forward. No head, face, bare neck or arms attached to torso; preserve costume details and soft anime shading.",
+      "rendering": "Historical production asset retained for traceability; not loaded by the 1.6.0 renderer."
+    },
+    "registered_master": {
+      "version": "1.6.0",
+      "generator": "built-in image_gen",
+      "reference": "Project-generated approved appearance; whale thumbnail used only for pose and construction reference",
+      "master-reference.png": "One continuous 20–25 degree facing-right chibi master, same silver hair, one grey-lilac eye, centered small mouth, smooth neck and natural continuous sleeve/shoulder anatomy; white/gold/cyan costume, black tights and U-trim boots, no headwear or stars.",
+      "master-clean.png": "Precise local edit of the same master: remove only eye, brow and mouth marks, preserve exact canvas, silhouette, pose and shading.",
+      "master-underlay.png": "Same registered clean master; remove sleeves and hands and inpaint the previously hidden dress and slim torso contour, without shoulder balls or sockets.",
+      "rendering": "Continuous master mesh and original registered eye/brow pixels. Both sleeves stay in a single pass, with the registered bodice covering their roots. Near shoulder pivot sits deeper in the bodice. Seated boots use actual shoe-outline contacts rather than transparent crop corners.",
+      "runtime": "Shared kit.createRig, the same mesh renderer as the whale figure. No changes to whale or Coo assets."
+    },
+    "complete_far_arm": {
+      "version": "1.7.0",
+      "generator": "built-in image_gen",
+      "reference": "Project-generated master-clean.png costume",
+      "prompt": "One isolated complete far-side arm from cloth shoulder through upper arm, bell sleeve, cyan cuff and full small chibi hand. Match white/grey-gold piping and round bronze button; gentle down-right three-quarter pose, no hair, torso, joint ball, wrist gaps, labels or scenery; genuine transparent background.",
+      "rendering": "Both complete sleeves rotate rigidly above hair. One registered bodice pass covers both shoulder roots, without a cut between arm root and sleeve foreground."
+    },
+    "left_bow_sunhat": {
+      "version": "1.8.0",
+      "generator": "built-in image_gen",
+      "reference": "Project-generated approved portrait-sunhat.png",
+      "prompt": "Isolate complete pale lavender-white sunhat, retaining crown, wide sloping brim, gold band and star on upper right. Move only the gold bow to viewer-left; two tails lie along the brim, fold at its edge and hang fairly straight, no curls. No hair, face, body, background or labels; genuine transparency. Do not mirror the whole hat.",
+      "rendering": "Independent transparent accessory at its native aspect ratio; shared whole-body turn is preserved."
+    }
+  }
+}

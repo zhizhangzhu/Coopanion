@@ -145,6 +145,7 @@ export async function createXiaoxiaoqingFigure(base, opts) {
     const doc=g.ownerDocument;
     const el=(tag,attrs={},p=g)=>{const n=doc.createElementNS(SVG,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));p.appendChild(n);return n};
     const root=el('g',{'data-figure':'xiaoxiaoqing','data-renderer':'registered-master-rig'}),defs=el('defs',{},root);
+    const backUpper=el('g',{'data-group':'rear-upper'},root),backHead=el('g',{'data-group':'rear-head'},backUpper);
     const fo=el('foreignObject',{x:view[0],y:view[1],width:view[2]-view[0],height:view[3]-view[1]},root);
     canvas=doc.createElementNS('http://www.w3.org/1999/xhtml','canvas');canvas.width=360;canvas.height=330;canvas.style.cssText='width:100%;height:100%;display:block';fo.appendChild(canvas);
     const deformers={upper:{kind:'rot',pivot:waist},head:{kind:'rot',pivot:neck,parent:'upper'},main:{kind:'warp',rect:view,parent:'upper'}};
@@ -159,7 +160,7 @@ export async function createXiaoxiaoqingFigure(base, opts) {
         c.drawImage(sheets[part.atlas??0].image,0,0);
       }
       else {
-        c.drawImage(sheets[4].image,0,0);c.globalCompositeOperation='destination-out';
+        c.drawImage(sheets[part.atlas].image,0,0);c.globalCompositeOperation='destination-out';
         for(const [key,p]of Object.entries(model.parts))if(key.endsWith('Leg'))c.fill(new Path2D(p.path));
       }
       rig.upload(id,cv);
@@ -191,9 +192,14 @@ export async function createXiaoxiaoqingFigure(base, opts) {
     for(const[id,part]of Object.entries(model.accessories)) {
       const sheet=sheets[part.atlas],[x,y,w,h]=part.box,[sx,sy,sw,sh]=part.source;
       const clip=el('clipPath',{id:`${uid}-${id}`,clipPathUnits:'userSpaceOnUse'},defs);
-      el(part.path?'path':'rect',part.path?{d:part.path}:{x:sx,y:sy,width:sw,height:sh},clip);
-      const group=el('g',{'data-part':id},head);const vp=el('svg',{x,y,width:w,height:h,viewBox:part.source.join(' '),preserveAspectRatio:'xMidYMid meet',overflow:'hidden'},group);
+      el(part.path?'path':'rect',part.path?{d:part.path,'clip-rule':part.fillRule||'nonzero','fill-rule':part.fillRule||'nonzero'}:{x:sx,y:sy,width:sw,height:sh},clip);
+      const group=el('g',{'data-part':id},part.layer==='behind-head'?backHead:head);const vp=el('svg',{x,y,width:w,height:h,viewBox:part.source.join(' '),preserveAspectRatio:'xMidYMid meet',overflow:'hidden'},group);
       el('image',{href:sheet.url,width:sheet.width,height:sheet.height,'clip-path':`url(#${uid}-${id})`},vp);props[id]=group;
+      if(part.details?.length){
+        const detailClip=el('clipPath',{id:`${uid}-${id}-details`,clipPathUnits:'userSpaceOnUse'},defs);
+        for(const d of part.details)el('path',{d},detailClip);
+        el('image',{href:sheet.url,width:sheet.width,height:sheet.height,'clip-path':`url(#${uid}-${id}-details)`},vp);
+      }
     }
     const fx={},eg=el('g',{'data-group':'eye-effects',transform:`translate(${world(model.face.gaze).join(' ')}) scale(.65) translate(-163 -90)`},head);
     const effect=(id,tag,attrs,container=head)=>fx[id]=el(tag,{'data-fx':id,opacity:0,...attrs},container);
@@ -208,7 +214,7 @@ export async function createXiaoxiaoqingFigure(base, opts) {
     const think=effect('think','g',{});for(let i=0;i<3;i++)el('circle',{cx:188+i*7,cy:34-i*7,r:1.7+i,fill:'#ded5e5'},think);
     effect('listen','path',{d:'M191 61q7 8 0 15M197 58q11 11 0 22',fill:'none',stroke:'#d6b55f','stroke-width':1.6});
     const orbit=effect('orbit','g',{});for(let i=0;i<3;i++)el('path',{d:'M0-3l1 2l2 1l-2 1l-1 2l-1-2l-2-1l2-1Z',fill:'#e8ca7e','data-orbit':i},orbit);
-    nodes={root,upper,head,native,eye,eyeHalf,brow,lids,mouth,mouths,props,fx};parent=g;
+    nodes={root,upper,head,backUpper,backHead,native,eye,eyeHalf,brow,lids,mouth,mouths,props,fx};parent=g;
   }
   function draw(g,fc,raw) {
     if(parent!==g)mount(g);
@@ -225,13 +231,15 @@ export async function createXiaoxiaoqingFigure(base, opts) {
     Object.entries({outfit:appearance.headwear,stars:String(appearance.stars),mode:p.mode,expression:p.face,eye:p.eye,mouth:p.mouth,facing}).forEach(([key,value])=>nodes.root.setAttribute('data-'+key,value));
     nodes.upper.setAttribute('transform',`translate(0 ${p.bodyY}) rotate(${p.upperAngle} ${waist.join(' ')})`);
     nodes.head.setAttribute('transform',`translate(${p.headX} ${p.headY-p.bodyY}) rotate(${p.headAngle} ${neck.join(' ')})`);
+    nodes.backUpper.setAttribute('transform',nodes.upper.getAttribute('transform'));
+    nodes.backHead.setAttribute('transform',nodes.head.getAttribute('transform'));
     nodes.eye.setAttribute('opacity',['open','wide'].includes(p.eye)?'1':'0');nodes.eyeHalf.setAttribute('opacity',p.eye==='half'?'1':'0');
     for(const[id,n]of Object.entries(nodes.lids))n.setAttribute('opacity',p.eye===id?'1':'0');
     nodes.brow.setAttribute('transform',p.brow==='sad'?'rotate(9 748 285)':p.brow==='angry'?'rotate(-13 748 285)':p.brow==='raised'?'translate(0 -9)':'translate(0 0)');
     for(const[id,n]of Object.entries(nodes.mouths))n.setAttribute('opacity',p.mouth===id?'1':'0');
     for(const[id,n]of Object.entries(nodes.fx))n.setAttribute('opacity',String(p[id]===true?1:p[id]||0));
     for(const star of nodes.fx.orbit.children){const a=(raw.t||0)*3.2+Number(star.getAttribute('data-orbit'))*Math.PI*2/3;star.setAttribute('transform',`translate(${128+35*Math.cos(a)} ${8+5*Math.sin(a)})`)}
-    for(const[id,n]of Object.entries(nodes.props)){const show=id==='hat'?appearance.headwear==='sunhat':id==='stars'?appearance.stars:appearance.headwear==='sunflowers';n.setAttribute('opacity',show?(id==='stars'?String(p.sparkleAlpha):'1'):'0')}
+    for(const[id,n]of Object.entries(nodes.props)){const show=['hat','hatBack'].includes(id)?appearance.headwear==='sunhat':id==='stars'?appearance.stars:appearance.headwear==='sunflowers';n.setAttribute('opacity',show?(id==='stars'?String(p.sparkleAlpha):'1'):'0')}
     const points=[];
     for(const[id,part]of Object.entries(model.parts)){const[x,y,w,h]=part.box;for(let j=0;j<=part.grid[1];j++)for(let i=0;i<=part.grid[0];i++)points.push(frame.point(id,[x+w*i/part.grid[0],y+h*j/part.grid[1]]))}
     for(const[id,part]of Object.entries(model.accessories)){if(nodes.props[id].getAttribute('opacity')==='0')continue;const[x,y,w,h]=part.box;for(const pt of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]])points.push(frame.point('head',pt))}
