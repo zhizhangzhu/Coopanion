@@ -11,7 +11,9 @@
     "portrait-sunflowers.png": "40b58c9576abf590f24d355b920480317e59e2d52142589fe8187f445c847b2b",
     "portrait-sunhat.png": "223310186767e6c210d2fa5ad3f88e989f3a9a638787ad6189820a54bab6b0b2",
     "shared-head.png": "846cc671b05611167ba9584c24c1d36b2f8f227000ac41c6a9a47143c00ccd67",
-    "walking-legs.png": "321d4a3ed02aa42ff95ce17ee9fb6d99af88ecc21a0a7e5ed1348add2c09d156"
+    "walking-legs.png": "321d4a3ed02aa42ff95ce17ee9fb6d99af88ecc21a0a7e5ed1348add2c09d156",
+    "directional-heads.png": "ae4d52ab67534eafdf197c485909056bbfd1097fb0a02f7a976ecbbac6c1546b",
+    "side-body.png": "e5fa3945df79f095c18432eea621f78666d71a4fe7b1963e880b12d25b459344"
   },
   "layer_layout": "model.json",
   "original_figures_modified": false,
@@ -40,7 +42,8 @@
     "file": "shared-head.png",
     "generator": "built-in image_gen",
     "references": "Project-generated approved third appearance and layered head atlas",
-    "prompt": "Preserve silver-white fringe covering viewer-left eye, grey-lilac visible eye, long back hair and yellow hanging ribbons; slight 12–15 degree turn toward image right; one shared head, skin and small bare neck; no headwear, flowers, stars, body or mouth marks; transparent background."
+    "prompt": "Preserve silver-white fringe covering viewer-left eye, grey-lilac visible eye, long back hair and yellow hanging ribbons; slight 12–15 degree turn toward image right; one shared head, skin and small bare neck; no headwear, flowers, stars, body or mouth marks; transparent background.",
+    "rendering": "Retained as a source reference; runtime uses directional-heads.png"
   },
   "walking_legs": {
     "file": "walking-legs.png",
@@ -48,5 +51,25 @@
     "references": "Project-generated costume atlas",
     "prompt": "Two separated near/far charcoal-tights leg sprites, white U-trim ankle boots in subtle three-quarter view toward image right; both toes point parallel right, no inward or outward splay; no torso or labels; transparent background.",
     "rendering": "Hip rotation and ankle counter-rotation; same sprites for every accessory combination."
+  },
+  "directional_heads": {
+    "file": "directional-heads.png",
+    "generator": "built-in image_gen",
+    "references": [
+      "Project-generated shared-head.png for character identity and shading",
+      "Existing whale thumbnail for three-quarter angle only"
+    ],
+    "prompt": "Two separately drawn head-and-hair sprites at matching scale, about 30 degrees facing right and left; preserve silver-white asymmetrical long fringe covering one eye, grey-lilac character palette, yellow hanging ribbons and small bare neck. Clean blank facial skin with no eyes, brows, lashes or mouth; no headwear, body, ears or labels. Genuine transparent background.",
+    "rendering": "Separate directional crops, anchors and far-eye scale. A pre-reflection cancels the shared body mirror for the left plate. Headwear reuses these same plates."
+  },
+  "perspective_body": {
+    "file": "side-body.png",
+    "generator": "built-in image_gen",
+    "references": [
+      "Project-generated body-atlas.png for the approved costume",
+      "Existing whale thumbnail for body perspective only"
+    ],
+    "prompt": "Coherent three-quarter body facing right. Four separated transparent sprites: white/gold headless torso with cyan lining, triangular chest ornaments and filled round shoulder-cap joints; larger near bell sleeve with small hand in three-quarter view and padded upper hinge; smaller receding far sleeve with partly side-on fingers; same costume in floor-seated pose with legs extended forward. No head, face, bare neck or arms attached to torso; preserve costume details and soft anime shading.",
+    "rendering": "Near shoulder hinge is behind torso, lower sleeve above it, both share the same pivot and rotation. Far sleeve recedes behind torso; collar interior receives matching skin fill."
   }
 }

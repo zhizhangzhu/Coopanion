@@ -1,53 +1,44 @@
-/** One shared head and skin, with local eye masks; headwear lives in separate figure parts. */
-export function mountPortraits({ el, defs, head, back, torso, sheets, portraits, uid }) {
+/** Direction-specific clean face plates; eye features and headwear are separate layers. */
+export function mountPortraits({ el, defs, head, back, sheets, portraits, uid }) {
   const entries = {};
-  for (const [outfit, spec] of Object.entries(portraits)) {
-    const sheet = sheets[spec.atlas], id = `${uid}-${outfit}`;
-    const matrix = `translate(${spec.origin.join(' ')}) scale(${spec.scale})`;
-    const world = ([x, y]) => [spec.origin[0] + x * spec.scale, spec.origin[1] + y * spec.scale];
-    const headClip = el('clipPath', { id: `${id}-head`, clipPathUnits: 'userSpaceOnUse' }, defs);
-    el('path', { d: spec.head }, headClip);
+  let active = null;
+  for (const [direction, spec] of Object.entries(portraits)) {
+    const sheet = sheets[spec.atlas], id = `${uid}-${direction}`;
+    const [ox, oy] = spec.origin, s = spec.scale;
+    // The shared body mirrors its parent. Pre-reflect the independently drawn left plate.
+    const matrix = spec.mirror ? `matrix(${-s} 0 0 ${s} ${256 - ox} ${oy})` : `matrix(${s} 0 0 ${s} ${ox} ${oy})`;
+    const world = ([x, y]) => [spec.mirror ? 256 - ox - x * s : ox + x * s, oy + y * s];
+    const tile = el('clipPath', { id: `${id}-tile`, clipPathUnits: 'userSpaceOnUse' }, defs);
+    el('path', { d: spec.head }, tile);
     const frontClip = el('clipPath', { id: `${id}-front`, clipPathUnits: 'userSpaceOnUse' }, defs);
-    el('rect', { x: 0, y: 0, width: sheet.width, height: spec.jaw + 1 }, frontClip);
+    el('rect', { x: 0, y: 0, width: sheet.width, height: spec.jaw }, frontClip);
+    const [nx, ny, nw, nh] = spec.neck;
     const backClip = el('clipPath', { id: `${id}-back`, clipPathUnits: 'userSpaceOnUse' }, defs);
-    el('rect', { x: 0, y: spec.jaw, width: sheet.width, height: spec.bottom - spec.jaw }, backClip);
+    el('path', { d: `M0 ${spec.jaw}H${sheet.width}V${spec.bottom}H0Z M${nx} ${spec.jaw}H${nx + nw}V${ny + nh}H${nx}Z`, 'clip-rule': 'evenodd' }, backClip);
+    const neckClip = el('clipPath', { id: `${id}-neck`, clipPathUnits: 'userSpaceOnUse' }, defs);
+    el('rect', { x: nx, y: spec.jaw, width: nw, height: ny + nh - spec.jaw }, neckClip);
     const visibleEye = el('clipPath', { id: `${id}-visible-eye`, clipPathUnits: 'userSpaceOnUse' }, defs);
     el('path', { d: spec.eye, transform: matrix }, visibleEye);
-    el('path', { d: spec.brow, transform: matrix }, visibleEye);
-    const mask = el('mask', { id: `${id}-face`, maskUnits: 'userSpaceOnUse', x: 0, y: 0, width: sheet.width, height: sheet.height, style: 'mask-type:luminance' }, defs);
-    el('rect', { width: sheet.width, height: sheet.height, fill: 'white' }, mask);
-    const eyeHole = el('path', { d: `${spec.eye} ${spec.brow}`, fill: 'black', opacity: 0 }, mask);
-    const gradient = el('linearGradient', { id: `${id}-skin`, x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
-    for (const [i, color] of spec.eyeColor.entries()) el('stop', { offset: i, 'stop-color': color }, gradient);
-
-    const front = el('g', { 'data-portrait': outfit, transform: matrix }, head);
-    const headShape = el('g', { 'clip-path': `url(#${id}-head)` }, front);
-    const face = el('g', { 'clip-path': `url(#${id}-front)` }, headShape);
-    const eyeSkin = el('path', { d: `${spec.eye} ${spec.brow}`, fill: `url(#${id}-skin)`, opacity: 0 }, face);
-    const imageAttrs = { href: sheet.url, width: sheet.width, height: sheet.height };
-    el('image', { ...imageAttrs, mask: `url(#${id}-face)` }, face);
-    const hair = el('g', { 'data-portrait-back': outfit, transform: matrix }, back);
-    const hairShape = el('g', { 'clip-path': `url(#${id}-head)` }, hair);
-    el('image', { ...imageAttrs, 'clip-path': `url(#${id}-back)` }, hairShape);
-    const neck = el('g', { 'data-portrait-neck': outfit, transform: matrix }, torso);
-    const [nx, ny, nw, nh] = spec.neck;
-    const neckClip = el('clipPath', { id: `${id}-neck`, clipPathUnits: 'userSpaceOnUse' }, defs);
-    el('rect', { x: nx, y: ny, width: nw, height: nh }, neckClip);
-    el('image', { ...imageAttrs, 'clip-path': `url(#${id}-neck)` }, neck);
-    entries[outfit] = { front, hair, neck, eyeHole, eyeSkin, world, spec, visibleEye: `url(#${id}-visible-eye)` };
+    const paint = (container, clip, attrs) => {
+      const wrapper = el('g', { transform: matrix, ...attrs }, container);
+      const shape = el('g', { 'clip-path': `url(#${id}-tile)` }, wrapper);
+      el('image', { href: sheet.url, width: sheet.width, height: sheet.height, 'clip-path': `url(#${clip})` }, shape);
+      return wrapper;
+    };
+    const hair = paint(back, `${id}-back`, { 'data-portrait-back': direction });
+    const neck = paint(back, `${id}-neck`, { 'data-portrait-neck': direction });
+    const front = paint(head, `${id}-front`, { 'data-portrait': direction });
+    entries[direction] = { front, hair, neck, world, spec, visibleEye: `url(#${id}-visible-eye)` };
   }
   return {
-    update(_outfit, pose) {
-      const e = entries.shared;
-      const eyeChanged = pose.eye !== 'open' || pose.brow !== 'none';
-      for (const n of [e.eyeHole, e.eyeSkin]) n.setAttribute('opacity', eyeChanged ? '1' : '0');
-      return { eye: e.world(e.spec.gaze), mouth: e.world(e.spec.mouthAnchor), eyeChanged, clip: e.visibleEye };
+    update(_outfit, pose, facing) {
+      active = entries[facing < 0 ? 'left' : 'right'];
+      for (const entry of Object.values(entries)) for (const part of [entry.front, entry.hair, entry.neck]) part.setAttribute('opacity', entry === active ? '1' : '0');
+      return { eye: active.world(active.spec.gaze), mouth: active.world(active.spec.mouthAnchor), eyeScale: active.spec.eyeScale, clip: active.visibleEye };
     },
     bounds() {
-      const e = entries.shared;
-      const [x0, y0] = e.world(e.spec.bounds.slice(0, 2));
-      const [x1, y1] = e.world(e.spec.bounds.slice(2));
-      return [x0, y0, x1, y1];
+      const points = [active.world(active.spec.bounds.slice(0, 2)), active.world(active.spec.bounds.slice(2))];
+      return [Math.min(points[0][0], points[1][0]), points[0][1], Math.max(points[0][0], points[1][0]), points[1][1]];
     },
   };
 }
