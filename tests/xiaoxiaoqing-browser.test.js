@@ -47,6 +47,20 @@ it.runIf(chrome && existsSync(chrome))('matches its master in both directions an
    await evaluate("document.getElementById('pet').setAttribute('visibility','visible');document.getElementById('reference').setAttribute('visibility','hidden')");
    const states=await evaluate(`(()=>{subject.opts.renderScale=1;const result=[];for(const face of [...subject.kit.KIT_EXPRESSIONS,'pitiful','dragged','dizzy','sleep']){render({face,facing:${facing},mode:face==='dragged'?'drag':'idle',t:.3});const root=document.querySelector('[data-figure]');const m=root.querySelector('[data-mouth-layer]').getCTM();result.push({face,eye:root.dataset.eye,finite:[m.a,m.b,m.c,m.d,m.e,m.f].every(Number.isFinite)})}return result})()`);
    expect(states.every(s=>s.finite)).toBe(true);expect(states.find(s=>s.face==='dragged').eye).toBe('squeezed');
+   const sleeve=await evaluate(`(async()=>{
+     const {frameGeometry}=await import('/xiaoxiaoqing/geometry.js');
+     const {poseOf}=await import('/xiaoxiaoqing/figure.js');
+     const model=subject.opts.model,part=model.parts.rightArm,result=[];
+     for(const raw of [{mode:'drag',face:'dragged',t:.1},{mode:'drag',face:'dragged',t:.4},{mode:'idle',gesture:{kind:'wave',k:.5},t:0}]){
+       subject.opts.renderScale=3;render(raw);
+       const geometry=frameGeometry(model,poseOf(raw));
+       const sample=[260,800],p=geometry.point('rightArm',[part.box[0]+(sample[0]-part.source[0])*part.box[2]/part.source[2],part.box[1]+(sample[1]-part.source[1])*part.box[3]/part.source[3]]);
+       const c=document.createElement('canvas');c.width=1095;c.height=990;const ctx=c.getContext('2d');ctx.drawImage(document.querySelector('[data-figure] canvas'),0,0);
+       const rgba=Array.from(ctx.getImageData(Math.round((p[0]+55)*3),Math.round((p[1]+40)*3),1,1).data);result.push(rgba);
+     }
+     return result;
+   })()`);
+   expect(sleeve.every(c=>c[3]>240&&c[0]>170&&c[1]>160&&c[2]>160)).toBe(true);
    await evaluate(`subject.opts.renderScale=3;render({facing:${facing}})`);const restored=await capture();
    const restoredDiff=await evaluate(`diff(${JSON.stringify(baseline)},${JSON.stringify(restored)},${facing})`);expect(restoredDiff.all).toBeLessThan(.05);console.info('master comparison',JSON.stringify({facing,reference:diff,restored:restoredDiff}));
   }

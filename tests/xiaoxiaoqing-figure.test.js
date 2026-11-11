@@ -17,7 +17,7 @@ describe('registered Xiaoxiaoqing master',()=>{
     expect(manifest.vocab.map(v=>v.id)).toEqual([...kit.KIT_EXPRESSIONS,'pitiful',...kit.KIT_MOTIONS]);
   });
   it('registers every body crop at the same source scale and origin',()=>{
-    for(const part of Object.values(model.parts)){
+    for(const part of Object.values(model.parts).filter(p=>p.atlas===undefined)){
       expect(part.box.slice(0,2)).toEqual(masterPoint(model,part.source.slice(0,2)));
       expect(part.box[2]).toBeCloseTo(part.source[2]*model.scale,9);
       expect(part.box[3]).toBeCloseTo(part.source[3]*model.scale,9);
@@ -33,19 +33,27 @@ describe('registered Xiaoxiaoqing master',()=>{
       for(const p of [[x,y],[x+w,y+h],[x+w*.5,y+h*.5]])frame.point(id,p).forEach((v,i)=>expect(v).toBeCloseTo(p[i],8));
     }
   });
-  it('fixes the shoulder root while blending smoothly into the moving sleeve',()=>{
+  it('preserves sleeve area and full cuff distance through large shoulder rotations',()=>{
     for(const id of ['leftArm','rightArm']){
-      const part=model.parts[id],x=part.pivot[0],[a,b]=part.band;
-      for(const angle of [-110,-60,0,65,110]){
-        for(const y of [a-5,a])expect(sleevePoint([x,y],angle,part.pivot,part.band)).toEqual([x,y]);
-        const low=[x,b+10],q=sleevePoint(low,angle,part.pivot,part.band);
-        rotate(low,angle,part.pivot).forEach((v,i)=>expect(q[i]).toBeCloseTo(v,9));
-        for(const boundary of [a,b]){
-          const l=sleevePoint([x,boundary-.001],angle,part.pivot,part.band),r=sleevePoint([x,boundary+.001],angle,part.pivot,part.band);
-          expect(Math.hypot(r[0]-l[0],r[1]-l[1])).toBeLessThan(.01);
+      const part=model.parts[id],pivot=part.pivot;
+      for(const angle of [-113,-90,-60,0,62,76,110]){
+        expect(sleevePoint(pivot,angle,pivot)).toEqual(pivot);
+        const [x,y,w,h]=part.box,tip=[x+w*.6,y+h*.94];
+        const q=sleevePoint(tip,angle,pivot);
+        expect(Math.hypot(q[0]-pivot[0],q[1]-pivot[1])).toBeCloseTo(Math.hypot(tip[0]-pivot[0],tip[1]-pivot[1]),8);
+        for(let v=0;v<=1;v+=.2){
+          const p=[x+w*.5,y+h*v],q=sleevePoint(p,angle,pivot),dx=sleevePoint([p[0]+.01,p[1]],angle,pivot),dy=sleevePoint([p[0],p[1]+.01],angle,pivot);
+          const area=((dx[0]-q[0])*(dy[1]-q[1])-(dy[0]-q[0])*(dx[1]-q[1]))/.0001;
+          expect(area).toBeCloseTo(1,7);
         }
       }
+      if(part.frontFrom!==undefined){expect(part.frontFrom).toBeGreaterThan(0);expect(part.frontFrom).toBeLessThan(.35);}
+      expect(part.z).toBeGreaterThan(model.parts.main.z);
     }
+    expect(model.parts.rightArm.box[3]).toBeGreaterThan(model.parts.leftArm.box[3]*.8);
+    expect(model.atlases[model.parts.rightArm.atlas].file).toBe('far-arm.png');
+    expect(model.parts.bodyCover.z).toBeGreaterThan(model.parts.rightArm.z);
+    expect(model.parts.bodyCover.atlas).toBe(4);
   });
   it('moves features with the same head field used by the actual body mesh',()=>{
     for(const face of [...kit.KIT_EXPRESSIONS,'dragged','pitiful'])for(const sit of [0,1]){
@@ -64,7 +72,7 @@ describe('registered Xiaoxiaoqing master',()=>{
   it('keeps shoulder roots attached to the underlying registered body in gestures',()=>{
     for(const raw of [{},{mode:'drag',face:'dragged',swing:30,t:.4},{gesture:{kind:'wave',k:.5},t:1},{sit:1}]){
       const frame=frameGeometry(model,poseOf(raw));
-      for(const id of ['leftArm','rightArm']){const part=model.parts[id],point=[part.pivot[0],part.band[0]];const arm=frame.point(id,point),body=frame.point('main',point);arm.forEach((v,i)=>expect(v).toBeCloseTo(body[i],8))}
+      for(const id of ['leftArm','rightArm']){const part=model.parts[id],point=part.pivot;const arm=frame.point(id,point),body=frame.point('main',point);arm.forEach((v,i)=>expect(v).toBeCloseTo(body[i],8))}
     }
   });
   it('keeps the neck field continuous across its blending band',()=>{
@@ -83,9 +91,11 @@ describe('registered Xiaoxiaoqing master',()=>{
       expect(frame.legPoses[id].a).toBeLessThan(-75);
       const part=model.parts[id],hip=frame.point(id,part.pivot),foot=frame.point(id,[part.pivot[0],part.box[1]+part.box[3]]);
       expect(foot[0]-hip[0]).toBeGreaterThan(45);
-      expect(Math.hypot(foot[0]-hip[0],foot[1]-hip[1])).toBeCloseTo(part.box[1]+part.box[3]-part.pivot[1],8);
+      expect(Math.hypot(foot[0]-hip[0],foot[1]-hip[1])).toBeGreaterThan(50);
     }
     expect(p.bodyY).toBeGreaterThan(45);
+    expect(frame.legPoses.leftLeg.a).not.toBe(frame.legPoses.rightLeg.a);
+    expect(p.upperAngle).toBeLessThan(0);
   });
   it('keeps all expression semantics and gesture targets distinct',()=>{
     const signatures=new Set();for(const face of kit.KIT_EXPRESSIONS){const f=faceOf({face,t:1},kit.FACES[face].f(1,{drowse:0,modeT:1}));signatures.add(JSON.stringify({...f,face:undefined}))}

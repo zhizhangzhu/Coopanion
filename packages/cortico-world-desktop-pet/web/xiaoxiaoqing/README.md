@@ -1,16 +1,16 @@
 # `figure.js` / `geometry.js` / `model.json` — 小小情母图骨架
 
-独立形象 ID `xiaoxiaoqing`，版本 `1.6.0`，形象包 API 2。默认配色；向日葵 / 太阳帽 / 无头饰和星饰可以独立选择。两套头饰共用同一母图与动作，不修改 Coo、大肥鱼或配对信息。
+独立形象 ID `xiaoxiaoqing`，版本 `1.7.0`，形象包 API 2。默认配色；向日葵 / 太阳帽 / 无头饰和星饰可以独立选择。两套头饰共用同一母图与动作，不修改 Coo、大肥鱼或配对信息。
 
 ## 素材与坐标
 
 `master-reference.png` 是全身连续绘制的侧身母图，包含自然衔接的五官、脖子、头发、肩膀与袖子。`master-clean.png` 仅去掉母图的眼睛、眉毛和嘴部标记，用作表情底图。`master-underlay.png` 补绘袖子与手掌原先遮住的裙装及躯干，是抬手后露出的区域。生成提示词、用途与 SHA-256 见 `assets.json`。
 
-身体、手脚、眼睛和眉毛全部注册到母图的同一缩放与原点。眼睛与眉毛直接取母图像素，嘴形固定在母图嘴部锚点。左右朝向使用与大肥鱼相同的整体镜像，不切换另一套脸坐标。太阳帽、向日葵和星饰作为独立配件叠加。旧版图层素材保留供追溯，当前运行只加载 `model.json` 列出的图集。
+身体、近侧袖子、腿脚、眼睛和眉毛注册到母图的同一缩放与原点。远侧手臂使用补齐肩部至手指的完整独立素材，按原有袖口落点与肩根定位。眼睛与眉毛直接取母图像素，嘴形固定在母图嘴部锚点。左右朝向使用与大肥鱼相同的整体镜像，不切换另一套脸坐标。太阳帽、向日葵和星饰作为独立配件叠加。旧版图层素材保留供追溯，当前运行只加载 `model.json` 列出的图集。
 
 ## 连续形变
 
-绘制器复用大肥鱼使用的 `kit.createRig` 网格渲染器。头、颈、头发和躯干保持在一张连续纹理上，头部动作通过颈部的渐变形变过渡，不在下颌处横向裁切。袖子上端固定于母图肩根，向袖口逐渐增加转动权重；不拼接独立肩球。行走从髋部摆腿，并补偿脚踝角度；坐姿将双腿向前展开、裙摆下落铺开，不缩短腿部图片。
+绘制器复用大肥鱼使用的 `kit.createRig` 网格渲染器。头、颈、头发和躯干保持在一张连续纹理上，头部动作通过颈部的渐变形变过渡，不在下颌处横向裁切。两条袖子绕肩根整体转动，保持长度、宽度与面积；近侧肩根通道在身体下方；远侧完整手臂在头发上方，再由同坐标的衣身遮罩覆盖肩根。完整袖子与手掌不会被头发切断，根部和前景共用同一变换。行走从髋部摆腿，并补偿脚踝角度；坐姿将双腿以不同角度向前展开、膝盖轻弯，身体稍后倾，裙摆下落铺开。左侧向日葵向发丝内侧和下方靠拢。
 
 `kit.createBody` 继续管理 20 个表情（含「可怜」）、18 个动作、戳动、摸头、拖拽、碰撞及动作回执。窗口范围、眼部锚点与点击区域随实际形变更新。画布分辨率跟随显示尺寸与像素密度，使用该客户端原本支持的 WebGL；不新增模型调用。
 
@@ -18,14 +18,14 @@
 
 在「装扮 → 导入」选择 ZIP，确认替换旧版小小情。原有 `default-sunflowers`、`default-sunhat` 预设与独立配饰组合保留，无需重新配对。现有客户端已经支持大肥鱼的网格渲染器，不需要更换应用内核。
 
-`tests/xiaoxiaoqing-figure.test.js` 核对母图注册、肩根连续性、五官与身体共用形变、颈部连续性、行走脚踝和前伸坐姿。`tests/xiaoxiaoqing-browser.test.js` 用真实 Chrome / WebGL 比较左右朝向与母图的实际像素，检查完整表情循环后复位，并运行真实身体的点击、拖拽和动作入口。运行浏览器回归前设置 `COOPANION_TEST_CHROME` 为 Chrome 可执行文件路径；未提供浏览器时该测试显式跳过，不能算作已完成图像验收。
+`tests/xiaoxiaoqing-figure.test.js` 核对母图注册、刚性袖子面积与肩根连续性、五官与身体共用形变、颈部连续性、行走脚踝和前伸坐姿。`tests/xiaoxiaoqing-browser.test.js` 用真实 Chrome / WebGL 比较左右朝向与母图的实际像素，检查完整表情循环后复位，并运行真实身体的点击、拖拽和动作入口。运行浏览器回归前设置 `COOPANION_TEST_CHROME` 为 Chrome 可执行文件路径；未提供浏览器时该测试显式跳过，不能算作已完成图像验收。
 
 `pnpm exec tsx scripts/preview-xiaoxiaoqing.ts` 生成离线动画预览，包含真实绘制器、表情、动作、配饰和拖拽，不连接 QQ、AstrBot 或模型。
 
 ## English
 
-Independent API 2 figure, version 1.6.0. Both headwear styles share one registered full-body master. The clean master removes facial marks; the underlay fills costume surfaces hidden by sleeves and hands. Eye and brow pixels come from the reference master at the same scale and origin. The shared body's whole-figure mirror applies equally to artwork and facial features.
+Independent API 2 figure, version 1.7.0. Both headwear styles share one registered full-body master. The clean master removes facial marks; the underlay fills costume surfaces hidden by sleeves and hands. Eye and brow pixels come from the reference master at the same scale and origin. The shared body's whole-figure mirror applies equally to artwork and facial features.
 
-The renderer uses the whale figure's existing `kit.createRig`. Head, neck, hair and torso stay in one continuous mesh; head motion blends through the neck. Sleeve rotation blends from a fixed shoulder root toward the cuff, with no separate shoulder-ball sprite. Hip-driven walking compensates at the ankles. Sitting extends the legs forward and lowers/spreads the skirt while preserving texture proportions. Bounds, anchors and hit areas follow the deformed geometry; canvas resolution follows display size and pixel density.
+The renderer uses the whale figure's existing `kit.createRig`. Head, neck, hair and torso stay in one continuous mesh; head motion blends through the neck. Both sleeves rotate rigidly around their shoulders to preserve area at large angles. The complete far-arm sprite includes shoulder, sleeve, cuff and fingers. The near root sits behind the body. The complete far arm sits above hair, with a registered bodice pass covering only its shoulder root. Root/front passes share the same deformation. Hip-driven walking compensates at the ankles. Sitting staggers the leg angles, bends the knees and leans the torso back slightly while lowering/spreading the skirt. The left sunflower sits closer to the hair. Bounds, anchors and hit areas follow the deformed geometry; canvas resolution follows display size and pixel density.
 
 Import the ZIP through Dress up → Import and confirm replacing the older Xiaoxiaoqing pack. Existing preset IDs, other figures and pairing remain valid. A real Chrome/WebGL regression compares rendered pixels with the master in both directions, verifies restoration after expressions, and exercises actual body input and motion. Set `COOPANION_TEST_CHROME` to enable it; a missing browser is an explicit skip, not visual acceptance. Asset generation prompts and checksums are in `assets.json`.
