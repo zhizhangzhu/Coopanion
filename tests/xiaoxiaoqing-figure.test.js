@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { JSDOM } from 'jsdom';
-import { createXiaoxiaoqingFigure, createXiaoxiaoqingBody, outfitOf, poseOf, shapeCompensation } from '../packages/cortico-world-desktop-pet/web/xiaoxiaoqing/figure.js';
+import { createXiaoxiaoqingFigure, createXiaoxiaoqingBody, outfitOf, poseOf, faceOf, shapeCompensation } from '../packages/cortico-world-desktop-pet/web/xiaoxiaoqing/figure.js';
 import * as kit from '../packages/cortico-world-desktop-pet/web/kit/body.js';
 
 const base = new URL('../packages/cortico-world-desktop-pet/web/xiaoxiaoqing/', import.meta.url);
@@ -27,7 +27,7 @@ describe('Xiaoxiaoqing layered figure', () => {
     const walk = poseOf({ mode: 'walk', t: .1 });
     expect(walk.leftLeg).toBe(-walk.rightLeg);
     expect(walk.leftArm).toBe(-walk.rightArm);
-    expect(poseOf({ face: 'sleep' }).eye).toBe('closed');
+    expect(poseOf({ face: 'sleep' }).eye).toBe('sleep');
     expect(poseOf({ face: 'neutral', talk: 1, t: 1 }).mouth).not.toBe('neutral');
     expect(poseOf({ gesture: { kind: 'wave', k: .5 } }).rightArm).not.toBe(0);
   });
@@ -48,6 +48,44 @@ describe('Xiaoxiaoqing layered figure', () => {
     }
   });
 
+  it('paints all shared-body face semantics, including interaction-only states', () => {
+    const signatures = new Set();
+    for (const name of kit.KIT_EXPRESSIONS) {
+      const fc = kit.FACES[name].f(1, { drowse: 0, modeT: 1 });
+      const f = faceOf({ face: name, t: 1, look: [0, 0] }, fc);
+      signatures.add(JSON.stringify({ ...f, face: undefined }));
+      if (fc.sweat) expect(f.sweat).toBe(true);
+      if (fc.blush) expect(f.blush).toBe(fc.blush);
+      if (fc.think) expect(f.think).toBe(true);
+    }
+    expect(signatures.size).toBe(kit.KIT_EXPRESSIONS.length);
+    expect(faceOf({ face: 'dragged' }, kit.FACES.dragged.f(1))).toMatchObject({ eye: 'squeezed', mouth: 'talk', sweat: true });
+    expect(faceOf({ face: 'dizzy' }, kit.FACES.dizzy.f(1))).toMatchObject({ eye: 'spiral', orbit: true });
+    expect(faceOf({ face: 'sleep' }, kit.FACES.sleep.f(1)).eye).not.toBe(faceOf({ face: 'happy' }, kit.FACES.happy.f(1)).eye);
+    expect(faceOf({ face: 'love' }, kit.FACES.love.f(1)).eye).toBe('heart');
+    expect(faceOf({ face: 'cry' }, kit.FACES.cry.f(1)).streams).toBe(true);
+  });
+
+  it('flails while held, follows swing inertia, then changes pose in flight and on landing', () => {
+    const a = poseOf({ mode: 'drag', face: 'dragged', t: .2, swing: -25 }, 'sunflowers', kit.FACES.dragged.f(.2));
+    const b = poseOf({ mode: 'drag', face: 'dragged', t: .4, swing: 25 }, 'sunflowers', kit.FACES.dragged.f(.4));
+    expect(Math.abs(a.leftArm - b.leftArm)).toBeGreaterThan(5);
+    expect(Math.abs(a.rightLeg - b.rightLeg)).toBeGreaterThan(1);
+    expect(a.hair).toBeLessThan(b.hair);
+    expect(a.headAngle).toBeLessThan(b.headAngle);
+    const fall = poseOf({ mode: 'air', face: 'surprised', t: .4 });
+    expect(fall.eye).toBe('wide');
+    expect(Math.abs(fall.leftArm)).toBeGreaterThan(20);
+    expect(poseOf({ mode: 'land', face: 'happy', sit: .3, t: 1 }).bodyY).toBeGreaterThan(0);
+    const run = poseOf({ mode: 'run', t: 1 });
+    expect(run.leftArm).toBeGreaterThan(25);
+    expect(run.rightArm).toBeGreaterThan(25);
+    expect(poseOf({ mode: 'dance', modeT: .3 }).leftArm).not.toBe(poseOf({ mode: 'dance', modeT: .8 }).leftArm);
+    const step = poseOf({ mode: 'dance', legs: [[104, 212, 109, 231], [150, 212, 145, 241]] });
+    expect(step.leftFootY).toBeLessThan(step.rightFootY);
+    expect(step.leftLeg).not.toBe(step.rightLeg);
+  });
+
   it('cancels elastic flattening while preserving turns and mirrors', () => {
     for (const spring of [-.35, 0, .24, .45]) for (const facing of [-1, -.4, .4, 1]) {
       const x = 1 + spring * .7, y = 1 - spring;
@@ -64,7 +102,7 @@ describe('Xiaoxiaoqing layered figure', () => {
     const figure = await createXiaoxiaoqingFigure(base, options());
     figure.draw(g, {}, { t: 0, face: 'neutral' });
     expect(g.querySelectorAll('[data-part]').length).toBe(Object.keys(model.parts).length);
-    expect(g.querySelectorAll('clipPath').length).toBe(Object.keys(model.parts).length);
+    expect(g.querySelectorAll('clipPath').length).toBe(Object.keys(model.parts).length + 1);
     expect(g.querySelector('[data-part="hat"]').getAttribute('opacity')).toBe('0');
     figure.setScheme('default-sunhat');
     figure.draw(g, {}, { t: 1, face: 'happy', blink: 1 });
@@ -75,7 +113,8 @@ describe('Xiaoxiaoqing layered figure', () => {
     g.setAttribute('transform', 'scale(1.315 0.55)');
     figure.draw(g, {}, { t: 2, mode: 'land', facing: 1 });
     const [cx, cy] = shapeCompensation(g.getAttribute('transform'));
-    expect(figure.extent).toEqual([128 + (30 - 128) * cx, 256 + (-18 - 256) * cy, 128 + (226 - 128) * cx, 256 + 4 * cy]);
+    expect(figure.extent[1]).toBeLessThan(-30);
+    expect(figure.extent[3]).toBeGreaterThanOrEqual(256);
     for (const id of ['leftLeg', 'rightLeg']) {
       const [x, y, w, h] = model.parts[id].box;
       expect(128 + (x - 128) * cx).toBeGreaterThan(figure.extent[0]);
@@ -120,6 +159,14 @@ describe('Xiaoxiaoqing layered figure', () => {
     body.pointer('move', { x: point.x + 20, y: point.y - 40, t: 350 });
     body.step(1 / 60);
     expect(body.layout().mode).toBe('drag');
+    for (let i = 0; i < 60 && document.querySelector('[data-figure]').getAttribute('data-eye') !== 'squeezed'; i++) body.step(1 / 60);
+    const held = document.querySelector('[data-figure]');
+    expect(held.getAttribute('data-eye')).toBe('squeezed');
+    expect(held.getAttribute('data-mouth')).toBe('talk');
+    expect(document.querySelector('[data-fx="sweat"]').getAttribute('opacity')).toBe('1');
+    const armBefore = document.querySelector('[data-part="leftArm"]').getAttribute('transform');
+    for (let i = 0; i < 24; i++) body.step(1 / 60);
+    expect(document.querySelector('[data-part="leftArm"]').getAttribute('transform')).not.toBe(armBefore);
     body.pointer('up', { x: point.x + 20, y: point.y - 40, t: 700 });
     for (let i = 0; i < 240; i++) body.step(1 / 60);
     for (const word of body.words) {

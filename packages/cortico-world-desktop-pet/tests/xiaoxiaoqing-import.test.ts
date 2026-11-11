@@ -37,7 +37,7 @@ it('imports the complete layered figure on an API 2 client with the original bui
     expect(await importer.install(update.token, ['xiaoxiaoqing'])).toEqual({ conflicts: ['xiaoxiaoqing'] });
     expect(await importer.install(update.token, ['xiaoxiaoqing'], ['xiaoxiaoqing'])).toEqual({ installed: ['xiaoxiaoqing'] });
     expect(packs().filter(p => p.id === 'xiaoxiaoqing')).toHaveLength(1);
-    expect(packs().find(p => p.id === 'xiaoxiaoqing')!.manifest.version).toBe('1.0.1');
+    expect(packs().find(p => p.id === 'xiaoxiaoqing')!.manifest.version).toBe('1.1.0');
   } finally {
     await importer.cancel();
     rmSync(dir, { recursive: true, force: true });

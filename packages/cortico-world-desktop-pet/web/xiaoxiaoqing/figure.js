@@ -9,45 +9,94 @@ export function outfitOf(id) {
   return OUTFITS.includes(value) ? value : OUTFITS[0];
 }
 
-/** Frame-derived targets; the renderer smooths secondary hair and ornaments separately. */
-export function poseOf(frame, outfit = 'sunflowers') {
-  const t = Number(frame.t) || 0;
-  const mode = frame.mode || 'idle';
-  const face = frame.face || 'neutral';
-  const gesture = frame.gesture;
-  const pulse = gesture ? Math.sin(Math.PI * clamp(gesture.k, 0, 1)) : 0;
-  const moving = ['walk', 'run'].includes(mode);
-  const stride = moving ? Math.sin(t * (mode === 'run' ? 16 : 10)) : 0;
-  const sitting = clamp(Number(frame.sit) || 0, 0, 1);
-  const closed = ['happy', 'wink', 'sleep', 'bowing', 'squeeze', 'flustered'].includes(face);
-  const sleepy = ['sleepy', 'smug', 'angry', 'determined'].includes(face);
-  const eye = closed ? 'closed' : sleepy ? 'half' : ['surprised', 'scared'].includes(face) ? 'wide' : 'open';
-  const blink = closed ? 1 : clamp(Math.max(Number(frame.blink) || 0, Number(frame.eyeClose) || 0), 0, 1);
-  const talk = clamp(Number(frame.talk) || 0, 0, 1);
-  const mouth = talk > .12 ? (Math.sin(t * 19) > .1 ? 'talk' : 'happy')
-    : ['sad', 'worried', 'angry', 'scared', 'cry'].includes(face) ? 'worried'
-      : ['happy', 'excited', 'love'].includes(face) ? 'happy' : 'neutral';
-  const look = Array.isArray(frame.look) ? frame.look : [0, 0];
-  let headAngle = clamp((Number(frame.lean) || 0) * .12, -5, 5);
-  if (gesture?.kind === 'nod') headAngle += Math.sin(gesture.k * Math.PI * 4) * 7 * pulse;
-  if (gesture?.kind === 'shake') headAngle += Math.sin(gesture.k * Math.PI * 6) * 9 * pulse;
-  if (gesture?.kind === 'bow') headAngle += 12 * pulse;
-  if (face === 'confused') headAngle += 6;
-  const wave = gesture?.kind === 'wave' ? Math.sin(gesture.k * Math.PI * 8) * 16 * pulse : 0;
-  const flap = gesture?.kind === 'flap' ? Math.sin(gesture.k * Math.PI * 12) * 24 * pulse : 0;
-  const dance = gesture?.kind === 'dance' ? Math.sin(t * 8) * 12 * pulse : 0;
-  const hanging = mode === 'drag' || mode === 'air';
+const HEAD_TILT = { shy: 7, thinking: -8, smug: -6, pout: -4, confused: -7, worried: 3, cry: 4 };
+const GROUP = { air: [1, 1], drag: [1, 1], crouch: [1, 1], land: [1, 1], walk: [1, .5], run: [1, .5], dance: [.6, 0] };
+const EYE = { happy: 'closed', wink: 'closed', love: 'heart', flustered: 'squeezed', dragged: 'squeezed', squeeze: 'squeezed', dizzy: 'spiral', sleep: 'sleep', cry: 'sleep', bowing: 'sleep', sleepy: 'half', waking: 'half', content: 'half', smug: 'half', angry: 'half', determined: 'half', surprised: 'wide', scared: 'wide' };
+
+/** Same semantic faces as the shared body and whale; painted for the single visible eye. */
+export function faceOf(frame, fc = {}) {
+  const face = frame.face || 'neutral', t = Number(frame.t) || 0;
+  const eyeDef = fc.eyes?.[0];
+  const shape = eyeDef?.shape;
+  let eye = EYE[face] || 'open';
+  if (shape === 'gt' || shape === 'lt') eye = 'squeezed';
+  else if (shape === 'heart') eye = 'heart';
+  else if (shape === 'spiral') eye = 'spiral';
+  else if (shape === 'up') eye = 'closed';
+  else if (shape === 'down' || (shape === 'lid' && eyeDef.ry === 0)) eye = 'sleep';
+  else if (shape === 'lid') eye = 'half';
+  if (fc.wide) eye = 'wide';
+  const blink = clamp(Math.max(Number(frame.blink) || 0, Number(frame.eyeClose) || 0), 0, 1);
+  const talking = Number(frame.talk) > .12;
+  let mouth = ['happy', 'love', 'excited', 'content'].includes(face) ? 'happy'
+    : ['sad', 'angry', 'worried', 'scared', 'cry', 'squeeze'].includes(face) ? 'worried'
+      : ['dragged', 'surprised', 'run', 'flustered', 'dizzy'].includes(face) ? 'talk'
+        : face === 'pout' ? 'pout' : 'neutral';
+  if (['sleepy', 'waking'].includes(face) && Math.max(...(fc.gap || [50])) > 55) mouth = 'talk';
+  if (talking) mouth = Math.sin(t * 19) > .1 ? 'talk' : 'happy';
+  const look = frame.look || [0, 0];
   return {
-    outfit: outfitOf(outfit), eye, blink, mouth, face, mode,
-    headAngle, headX: clamp(Number(look[0]) || 0, -8, 8) * .17,
-    headY: sitting * 19 + Math.sin(t * 1.8) * .3,
-    leftArm: stride * 8 + flap + dance + (hanging ? -12 : 0),
-    rightArm: -stride * 8 - flap - dance - (wave ? 65 + wave : 0) + (hanging ? 12 : 0),
-    leftLeg: stride * 5,
-    rightLeg: -stride * 5,
-    bodyY: sitting * 19, hair: clamp((Number(frame.tilt) || 0) * -.18 + stride * 2, -9, 9),
-    ornament: Math.sin(t * 2.2) * .65 + stride * 2 + (hanging ? Math.sin(t * 5) * 3 : 0),
-    sparkle: .78 + .22 * Math.sin(t * 2.4),
+    face, eye: blink > .55 ? 'closed' : eye, blink, mouth,
+    eyeX: clamp((look[0] + (eyeDef?.dx || 0)) * .24, -2, 2),
+    eyeY: clamp((look[1] + (eyeDef?.dy || 0)) * .18, -1.5, 1.5),
+    brow: fc.brows || (['sad', 'worried', 'scared', 'cry', 'dragged', 'flustered'].includes(face) ? 'sad' : ['angry', 'determined', 'pout'].includes(face) ? 'angry' : ['thinking', 'confused', 'smug'].includes(face) ? 'raised' : 'none'),
+    blush: Number(fc.blush) || 0,
+    sweat: !!fc.sweat, anger: !!fc.anger, bang: !!fc.bang, question: !!fc.question,
+    think: !!fc.think, listen: !!fc.listen, orbit: !!fc.orbit, sparkle: !!fc.sparkle, streams: !!fc.streams,
+  };
+}
+
+/** Motion targets use the shared body's gait, phase and interaction state. */
+export function poseOf(frame, outfit = 'sunflowers', fc = {}) {
+  const t = Number(frame.t) || 0, mode = frame.mode || 'idle';
+  const face = faceOf(frame, fc), gesture = frame.gesture, k = gesture?.k || 0;
+  const envelope = (a, b) => clamp(k / a, 0, 1) * clamp((1 - k) / (1 - b), 0, 1);
+  const moving = ['walk', 'run'].includes(mode), running = mode === 'run';
+  const stepping = moving || mode === 'dance';
+  const held = mode === 'drag', airborne = mode === 'air';
+  const stride = stepping ? Math.sin(t * (running ? 16 : 10)) : 0;
+  const sitting = clamp(Number(frame.sit) || 0, 0, 1);
+  const gait = frame.legs?.map(l => clamp(-Math.atan2(l[2] - l[0], Math.max(4, l[3] - l[1])) * 180 / Math.PI * .3, -8, 8)) || [stride * 5, -stride * 5];
+  const swing = clamp(Number(frame.swing) || 0, -40, 40);
+  const nod = gesture?.kind === 'nod' ? Math.sin(k * Math.PI * 2) ** 2 * (1 - .3 * k) : 0;
+  const shake = gesture?.kind === 'shake' ? Math.sin(k * Math.PI * 6) * envelope(.12, .8) : 0;
+  const wave = gesture?.kind === 'wave' ? envelope(.15, .8) : 0;
+  const bow = gesture?.kind === 'bow' ? envelope(.25, .7) : 0;
+  const shiver = gesture?.kind === 'shiver' ? envelope(.08, .85) : 0;
+  const flap = gesture?.kind === 'flap' ? envelope(.05, .75) : 0;
+  let headAngle = clamp((Number(frame.lean) || 0) * .12, -5, 5) + (HEAD_TILT[face.face] || 0);
+  headAngle += (frame.look?.[0] || 0) * .7 + (frame.look?.[1] || 0) * .4;
+  if (mode === 'sleep') headAngle += 6;
+  if (face.face === 'dizzy') headAngle += 3 * Math.sin(t * 4.5);
+  if (held) headAngle += swing * .25;
+  headAngle += nod * 3 + shake * 2.5;
+  headAngle += bow * 10 + wave * 4;
+  let leftArm = moving ? -gait[0] * 1.5 : 0, rightArm = moving ? -gait[1] * 1.5 : 0;
+  if (airborne) { leftArm = 35; rightArm = -28; }
+  if (held) { leftArm = 62 + 14 * Math.sin(t * 13); rightArm = -45 - 12 * Math.sin(t * 13 + 1.3); }
+  if (['happy', 'love'].includes(face.face)) { leftArm += 12 + 5 * Math.sin(t * 8); rightArm -= 8 + 4 * Math.sin(t * 8); }
+  if (face.face === 'angry') { leftArm = 20 + 3 * Math.sin(t * 30); rightArm = -18 - 3 * Math.sin(t * 30); }
+  if (!held && !airborne && !moving && ['sad', 'cry', 'scared', 'shy'].includes(face.face)) { leftArm = -8; rightArm = 8; }
+  if (face.face === 'determined') { leftArm = 14; rightArm = -10; }
+  if (face.face === 'excited') { leftArm += 18; rightArm -= 12; }
+  if (mode === 'dance') { const b = Math.sin((frame.modeT || 0) * Math.PI * 2 * 1.1); leftArm = 16 + 24 * Math.max(0, b); rightArm = -8 - 22 * Math.max(0, -b); }
+  if (running) { leftArm = 38; rightArm = 32; }
+  rightArm += (-100 - 13 * Math.sin(t * 15) - rightArm) * wave;
+  leftArm += (-10 - leftArm) * shiver + shiver * 1.4 * Math.sin(t * 47) + flap * 9 * Math.sin(t * 24);
+  rightArm += (8 - rightArm) * shiver - shiver * 1.2 * Math.sin(t * 43 + 1) - flap * 9 * Math.sin(t * 21);
+  const bodyY = sitting * 19 + clamp((frame.low || 0) - sitting * 29, 0, 4);
+  return {
+    ...face, outfit: outfitOf(outfit), mode,
+    headAngle, headX: clamp(Number(frame.look?.[0]) || 0, -8, 8) * .17 + shake * 4,
+    headY: bodyY + Math.sin(t * 1.8) * .3 + nod * 4,
+    leftArm, rightArm, leftLeg: stepping ? gait[0] : held ? 10 * Math.sin(t * 11) : airborne ? -4 : 0,
+    rightLeg: stepping ? gait[1] : held ? 10 * Math.sin(t * 11 + 2.2) : airborne ? 4 : 0,
+    leftFootY: stepping && frame.legs ? -clamp(241 - frame.legs[0][3], 0, 20) * .45 : 0,
+    rightFootY: stepping && frame.legs ? -clamp(241 - frame.legs[1][3], 0, 20) * .45 : 0,
+    bodyY, upperAngle: bow * 18 + (held ? swing * .07 : 0),
+    hair: clamp(swing * .35 + (Number(frame.tilt) || 0) * -.18 + stride * 2 + flap * 4 * Math.sin(t * 19) + (['happy', 'love', 'excited'].includes(face.face) ? 1.5 * Math.sin(t * 8) : 0), -12, 12),
+    ornament: Math.sin(t * 2.2) * .65 + swing * .25 + stride * 2 + flap * 7 * Math.sin(t * 17) + (held ? Math.sin(t * 13) * 4 : 0),
+    sparkleAlpha: .78 + .22 * Math.sin(t * 2.4),
   };
 }
 
@@ -74,7 +123,8 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
   }));
   const uid = `xiaoxiaoqing-${++serial}`;
   let outfit = outfitOf(scheme), mounted = null, nodes = {}, lastT = null, hair = 0, ornament = 0;
-  let shape = { x: 1, y: 1, pivot: 256 };
+  let shape = { x: 1, y: 1, pivot: 256 }, extent = [30, -18, 226, 260], anchors = null;
+  let groupTiltShare = 0, groupLeanShare = 0, runShare = 0, facing = 1, headTurn = 0;
   const project = (x, y) => [128 + (x - 128) * shape.x, shape.pivot + (y - shape.pivot) * shape.y];
 
   function mount(parent) {
@@ -87,11 +137,13 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     };
     const root = el('g', { 'data-figure': 'xiaoxiaoqing' });
     const defs = el('defs', {}, root);
-    const back = el('g', { 'data-group': 'back' }, root);
     const legs = el('g', { 'data-group': 'legs' }, root);
-    const torso = el('g', { 'data-group': 'torso' }, root);
-    const head = el('g', { 'data-group': 'head' }, root);
-    const groups = { root, back, legs, torso, head };
+    const upper = el('g', { 'data-group': 'upper' }, root);
+    const back = el('g', { 'data-group': 'back' }, upper);
+    const torso = el('g', { 'data-group': 'torso' }, upper);
+    const head = el('g', { 'data-group': 'head' }, upper);
+    const arms = el('g', { 'data-group': 'arms' }, upper);
+    const groups = { root, upper, back, legs, torso, head, arms };
     const parts = {};
     for (const [id, part] of Object.entries(model.parts)) {
       const sheet = sheets[part.atlas];
@@ -104,24 +156,52 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
       el('image', { href: sheet.url, width: sheet.width, height: sheet.height, 'clip-path': `url(#${uid}-${id})` }, image);
       parts[id] = wrapper;
     }
-    const effects = el('g', { 'data-group': 'face-effects' }, head);
-    const heart = el('path', { d: 'M169 89C162 82 155 91 169 100C183 91 176 82 169 89Z', fill: '#c88d9e', opacity: 0 }, effects);
-    const tears = el('path', { d: 'M158 102Q154 110 158 113Q162 110 158 102M181 102Q177 110 181 113Q185 110 181 102', fill: '#92c6d8', opacity: 0 }, effects);
-    const spiral = el('path', { d: 'M169 93c-2-3-6 1-3 4s9 0 7-5-11-6-13 0', fill: 'none', stroke: '#81738a', 'stroke-width': 1.1, opacity: 0 }, effects);
+    const eyeClip = el('clipPath', { id: `${uid}-eye-window`, clipPathUnits: 'userSpaceOnUse' }, defs);
+    el('rect', { x: 140, y: 79, width: 52, height: 34 }, eyeClip);
+    const effects = el('g', { 'data-group': 'face-effects', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, head);
+    const fx = {};
+    const effect = (id, tag, attrs) => fx[id] = el(tag, { 'data-fx': id, opacity: 0, ...attrs }, effects);
+    effect('squeezed', 'path', { d: 'M153 81L168 90L153 99', fill: 'none', stroke: '#65505f', 'stroke-width': 2.6 });
+    effect('heart', 'path', { d: 'M163 82C153 73 145 88 163 101C181 88 173 73 163 82Z', fill: '#c77992', stroke: '#735466', 'stroke-width': .8 });
+    effect('spiral', 'path', { d: 'M163 89c-2-4-7 0-4 4s12 0 9-7-17-7-18 1 16 17 23 7', fill: 'none', stroke: '#796180', 'stroke-width': 1.9 });
+    effect('sleep', 'path', { d: 'M150 89Q163 101 177 89M175 91l4 1', fill: 'none', stroke: '#65505f', 'stroke-width': 1.8 });
+    effect('pout', 'path', { d: 'M125 108q8-3 7 1q-1 2-5 2q6-1 5 3q-1 2-7 0', fill: 'none', stroke: '#795564', 'stroke-width': 1 });
+    effect('brow', 'path', { fill: 'none', stroke: '#81707c', 'stroke-width': 1.6 });
+    effect('blush', 'path', { d: 'M140 101h10M178 101h7', fill: 'none', stroke: '#e09b9f', 'stroke-width': 5 });
+    effect('sweat', 'path', { d: 'M199 78q-7 10-4 13q5 5 8-1q1-3-4-12Z', fill: '#9ccddb', stroke: '#75aabf', 'stroke-width': .7 });
+    effect('anger', 'path', { d: 'M195 57q8 0 8-8M210 49q0 8 8 8M218 64q-8 0-8 8M203 72q0-8-8-8', fill: 'none', stroke: '#c67278', 'stroke-width': 1.6 });
+    effect('bang', 'path', { d: 'M216 35v15M216 55v1', fill: 'none', stroke: '#d6b55f', 'stroke-width': 2.8 });
+    effect('question', 'path', { d: 'M206 40q0-12 9-9q10 4 0 12v4M215 53v1', fill: 'none', stroke: '#d6b55f', 'stroke-width': 2.5 });
+    const think = effect('think', 'g', {});
+    for (let i = 0; i < 3; i++) el('circle', { cx: 200 + i * 9, cy: 38 - i * 9, r: 2 + i, fill: '#d9d0e1' }, think);
+    effect('listen', 'path', { d: 'M202 70q9 9 0 18M208 66q14 13 0 26', fill: 'none', stroke: '#d6b55f', 'stroke-width': 1.7 });
+    effect('sparkle', 'path', { d: 'M163 81l2 6l6 2l-6 2l-2 6l-2-6l-6-2l6-2Z', fill: '#ffe6a3', stroke: '#b9a568', 'stroke-width': .5 });
+    effect('streams', 'path', { d: 'M152 96q3 9 0 16M176 96q-3 9 0 16', fill: 'none', stroke: '#9bcbd8', 'stroke-width': 3 });
+    const orbit = effect('orbit', 'g', {});
+    for (let i = 0; i < 3; i++) el('path', { d: 'M0-4l1.2 2.8L4-1L1.8 1l.6 3L0 2.5L-2.4 4l.6-3L-4-1l2.8-.2Z', fill: '#efd483', 'data-orbit': i }, orbit);
     mounted = parent;
-    nodes = { ...groups, parts, heart, tears, spiral };
+    nodes = { ...groups, parts, fx };
   }
 
-  function draw(parent, _face, frame) {
+  function draw(parent, fc, frame) {
     if (mounted !== parent) mount(parent);
-    const p = poseOf(frame, outfit);
+    const p = poseOf(frame, outfit, fc);
     const dt = lastT === null ? 1 / 60 : clamp((Number(frame.t) || 0) - lastT, 0, .05);
     lastT = Number(frame.t) || 0;
     const k = 1 - Math.exp(-dt * 10);
     hair += (p.hair - hair) * k;
+    const shares = GROUP[p.mode] || [0, 0];
+    groupTiltShare += (shares[0] - groupTiltShare) * k;
+    groupLeanShare += (shares[1] - groupLeanShare) * k;
+    runShare += ((p.mode === 'run' ? 1 : 0) - runShare) * k;
+    facing = Math.sign(frame.facing || 1);
+    p.headAngle += (Number(frame.tilt) || 0) * (1 - groupTiltShare) + (Number(frame.lean) || 0) * facing * (1 - groupLeanShare);
+    headTurn += (p.headAngle - headTurn) * k;
+    p.headAngle = headTurn;
     ornament += (p.ornament - ornament) * k;
     const show = (id, visible) => nodes.parts[id].setAttribute('opacity', visible ? '1' : '0');
-    const rotate = (id, angle, x, y) => nodes.parts[id].setAttribute('transform', `rotate(${angle} ${x} ${y})`);
+    const rotations = {};
+    const rotate = (id, angle, x, y) => { rotations[id] = [angle, x, y]; nodes.parts[id].setAttribute('transform', `rotate(${angle} ${x} ${y})`); };
     const [cx, cy] = shapeCompensation(parent.getAttribute('transform'), frame.facing ?? 1);
     const pivotY = p.mode === 'drag' ? 36 : 256;
     shape = { x: cx, y: cy, pivot: pivotY };
@@ -129,16 +209,21 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     nodes.root.setAttribute('data-outfit', outfit);
     nodes.root.setAttribute('data-mode', p.mode);
     nodes.root.setAttribute('data-expression', p.face);
-    nodes.head.setAttribute('transform', `translate(${p.headX} ${p.headY}) rotate(${p.headAngle} 128 118)`);
+    nodes.root.setAttribute('data-eye', p.eye);
+    nodes.root.setAttribute('data-mouth', p.mouth);
+    nodes.upper.setAttribute('transform', `translate(0 ${p.bodyY}) rotate(${p.upperAngle} 128 190)`);
+    nodes.head.setAttribute('transform', `translate(${p.headX} ${p.headY - p.bodyY}) rotate(${p.headAngle} 128 118)`);
     nodes.back.setAttribute('transform', nodes.head.getAttribute('transform'));
-    nodes.torso.setAttribute('transform', `translate(0 ${p.bodyY})`);
+    nodes.torso.setAttribute('transform', 'translate(0 0)');
     rotate('hairBack', hair, 128, 29);
     rotate('fringe', hair * .25, 128, 28);
     rotate('leftArm', p.leftArm, 110, 128);
     rotate('rightArm', p.rightArm, 147, 128);
-    // Rotate around the sole: a planted foot stays on the ground and never swings behind the skirt.
-    rotate('leftLeg', p.leftLeg, 119, 256);
-    rotate('rightLeg', p.rightLeg, 139, 256);
+    // Grounded feet pivot at the sole; held legs kick from the hips.
+    const legPivotY = ['drag', 'air'].includes(p.mode) ? 190 : 256;
+    rotate('leftLeg', p.leftLeg, 119, legPivotY);
+    rotate('rightLeg', p.rightLeg, 139, legPivotY);
+    for (const [id, y] of [['leftLeg', p.leftFootY], ['rightLeg', p.rightFootY]]) if (y) nodes.parts[id].setAttribute('transform', `translate(0 ${y}) ${nodes.parts[id].getAttribute('transform')}`);
     rotate('ribbonLeft', ornament, 82, 108);
     rotate('ribbonRight', -ornament, 173, 108);
     rotate('flowerLeft', ornament * .22, 75, 39);
@@ -147,13 +232,48 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     show('flowerRight', outfit === 'sunflowers');
     show('hat', outfit === 'sunhat');
     show('stars', outfit === 'sunhat');
-    nodes.parts.stars.setAttribute('opacity', outfit === 'sunhat' ? String(p.sparkle) : '0');
-    const eye = p.blink > .55 ? 'closed' : p.eye;
-    for (const id of ['open', 'closed', 'half', 'wide']) show(`eye-${id}`, eye === id);
+    nodes.parts.stars.setAttribute('opacity', outfit === 'sunhat' ? String(p.sparkleAlpha) : '0');
+    for (const id of ['open', 'closed', 'half', 'wide']) {
+      const n = nodes.parts[`eye-${id}`]; show(`eye-${id}`, p.eye === id);
+      n.setAttribute('transform', `translate(${p.eyeX} ${p.eyeY})`);
+      if (p.brow !== 'none') n.setAttribute('clip-path', `url(#${uid}-eye-window)`); else n.removeAttribute('clip-path');
+    }
     for (const id of ['neutral', 'happy', 'talk', 'worried']) show(`mouth-${id}`, p.mouth === id);
-    nodes.heart.setAttribute('opacity', p.face === 'love' ? '.9' : '0');
-    nodes.tears.setAttribute('opacity', p.face === 'cry' ? '.8' : '0');
-    nodes.spiral.setAttribute('opacity', p.face === 'dizzy' ? '.9' : '0');
+    for (const [id, n] of Object.entries(nodes.fx)) {
+      const value = ['squeezed', 'heart', 'spiral', 'sleep'].includes(id) ? p.eye === id
+        : id === 'pout' ? p.mouth === 'pout' : id === 'brow' ? p.brow !== 'none' : id === 'blush' ? p.blush : p[id];
+      n.setAttribute('opacity', String(value === true ? 1 : value || 0));
+    }
+    nodes.fx.brow.setAttribute('d', p.brow === 'angry' ? 'M150 77Q163 72 177 69' : p.brow === 'sad' ? 'M150 69Q163 70 177 77' : 'M150 71Q163 64 177 72');
+    nodes.fx.spiral.setAttribute('transform', `rotate(${(frame.t || 0) * 90} 163 90)`);
+    nodes.fx.squeezed.setAttribute('transform', `translate(${Math.sin((frame.t || 0) * 22) * .5} 0)`);
+    nodes.fx.sweat.setAttribute('transform', `translate(0 ${Math.sin((frame.t || 0) * 7) * 1.5})`);
+    for (const star of nodes.fx.orbit.children) {
+      const a = (frame.t || 0) * 3.2 + Number(star.getAttribute('data-orbit')) * Math.PI * 2 / 3;
+      star.setAttribute('transform', `translate(${128 + 43 * Math.cos(a)} ${8 + 7 * Math.sin(a)})`);
+    }
+
+    const turn = ([x, y], angle, cx, cy) => { const r = angle * Math.PI / 180; return [cx + (x - cx) * Math.cos(r) - (y - cy) * Math.sin(r), cy + (x - cx) * Math.sin(r) + (y - cy) * Math.cos(r)]; };
+    const upperPoint = point => { const [x, y] = turn(point, p.upperAngle, 128, 190); return [x, y + p.bodyY]; };
+    const headPoint = point => { const [x, y] = turn(point, p.headAngle, 128, 118); return upperPoint([x + p.headX, y + p.headY - p.bodyY]); };
+    const points = [];
+    for (const [id, part] of Object.entries(model.parts)) {
+      if (nodes.parts[id].getAttribute('opacity') === '0') continue;
+      const [x, y, w, h] = part.box;
+      for (let point of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {
+        if (rotations[id]) point = turn(point, ...rotations[id]);
+        if (id === 'leftLeg') point[1] += p.leftFootY;
+        if (id === 'rightLeg') point[1] += p.rightFootY;
+        if (part.group === 'head' || part.group === 'back') point = headPoint(point);
+        else if (part.group !== 'legs') point = upperPoint(point);
+        points.push(project(...point));
+      }
+    }
+    if (p.sweat || p.anger || p.bang || p.question || p.think || p.listen || p.orbit) for (const point of [[78, -5], [230, -5], [78, 118], [230, 118]]) points.push(project(...headPoint(point)));
+    const xs = points.map(v => v[0]), ys = points.map(v => v[1]);
+    extent = [Math.min(...xs) - 5, Math.min(...ys) - 5, Math.max(...xs) + 5, Math.max(...ys) + 5];
+    const anchor = (x, y) => project(...headPoint([x, y]));
+    anchors = { gaze: anchor(163, 89), tear: anchor(153, 104), tears: [anchor(153, 104), anchor(176, 104)], z: anchor(190, 12), hearts: [extent[0] + 20, extent[2] - 20, extent[1] + 24], bubble: [(extent[0] + extent[2]) / 2, extent[1] - 8] };
   }
 
   return {
@@ -161,12 +281,13 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     setScheme(id) { outfit = outfitOf(id); },
     get scheme() { return `default-${outfit}`; },
     colors: { z: '#bda768' },
-    gestures: ['nod', 'shake'],
+    gestures: ['nod', 'shake', 'wave', 'bow'],
+    groupTilt(_mode, tilt, lean) { return tilt * groupTiltShare + lean * groupLeanShare + runShare * 14 * facing; },
     // Native windows crop to extent; include the same compensation used to draw the body.
-    get extent() { return [...project(30, -18), ...project(226, 260)]; },
+    get extent() { return extent; },
     get hits() { return [[128, 67, 62], [128, 165, 39], [128, 227, 25]].map(([x, y, r]) => [...project(x, y), r * Math.max(shape.x, shape.y)]); },
-    get anchors() { return { gaze: project(163, 89), tear: project(153, 104), tears: [project(153, 104), project(176, 104)], z: project(190, 12), hearts: [project(80, 26)[0], project(184, 26)[0], project(80, 26)[1]], bubble: project(128, -7) }; },
-    reset() { lastT = null; hair = 0; ornament = 0; shape = { x: 1, y: 1, pivot: 256 }; },
+    get anchors() { return anchors || { gaze: project(163, 89), tear: project(153, 104), tears: [project(153, 104), project(176, 104)], z: project(190, 12), hearts: [project(80, 26)[0], project(184, 26)[0], project(80, 26)[1]], bubble: project(128, -7) }; },
+    reset() { lastT = null; hair = 0; ornament = 0; shape = { x: 1, y: 1, pivot: 256 }; extent = [30, -18, 226, 260]; anchors = null; groupTiltShare = groupLeanShare = runShare = headTurn = 0; },
     dispose() { nodes.root?.remove(); mounted = null; nodes = {}; lastT = null; },
   };
 }
