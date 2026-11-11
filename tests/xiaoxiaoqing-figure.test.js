@@ -20,7 +20,7 @@ describe('Xiaoxiaoqing layered figure', () => {
     for (const a of manifest.axes) for (const o of a.options) expect(existsSync(new URL(o.thumb, base))).toBe(true);
     expect(outfitOf('default-sunhat')).toBe('sunhat');
     expect(outfitOf('missing')).toBe('sunflowers');
-    expect(manifest.vocab.map(v => v.id)).toEqual([...kit.KIT_EXPRESSIONS, ...kit.KIT_MOTIONS]);
+    expect(manifest.vocab.map(v => v.id)).toEqual([...kit.KIT_EXPRESSIONS, 'pitiful', ...kit.KIT_MOTIONS]);
   });
 
   it('keeps both feet on the ground, arms moving independently and sleep/talk distinct', () => {
@@ -32,19 +32,28 @@ describe('Xiaoxiaoqing layered figure', () => {
     expect(poseOf({ gesture: { kind: 'wave', k: .5 } }).rightArm).not.toBe(0);
   });
 
-  it('preserves every cropped part aspect ratio and keeps seated boots below the hem', () => {
+  it('preserves artwork proportions and lowers the hips to a dedicated floor-seated drawing', () => {
     for (const part of Object.values(model.parts)) {
       expect(part.box[2] / part.box[3]).toBeCloseTo(part.source[2] / part.source[3], 3);
     }
-    const hem = model.parts.body.box[1] + model.parts.body.box[3];
-    for (const mode of ['sit', 'sleep', 'wake', 'land']) for (const sit of [0, .2, .6, 1]) {
-      const pose = poseOf({ mode, sit, t: 5 });
-      expect(pose.leftLeg).toBe(0);
-      expect(Math.abs(pose.rightLeg)).toBe(0);
-      for (const id of ['leftLeg', 'rightLeg']) {
-        const [, y, , h] = model.parts[id].box;
-        expect(y + h - (hem + pose.bodyY)).toBeGreaterThan(30);
-      }
+    const seated = poseOf({ mode: 'sit', sit: 1 });
+    expect(seated.bodyY).toBeGreaterThan(50);
+    const [, y, width, height] = model.parts.seatedBody.box;
+    expect(y + height + seated.bodyY).toBeCloseTo(256, 0);
+    expect(width / height).toBeGreaterThan(1.8);
+    expect(poseOf({ mode: 'sit', sit: 1, gesture: { kind: 'wave', k: .5 } }).rightArm).toBeLessThan(-90);
+    expect(poseOf({ mode: 'stand', sit: 0 }).seated).toBe(0);
+  });
+
+  it('keeps all eye and mouth variants on the face', () => {
+    const [x, y, w, h] = model.parts.face.box;
+    for (const [id, part] of Object.entries(model.parts)) {
+      if (!id.startsWith('eye-') && !id.startsWith('mouth-')) continue;
+      const [px, py, pw, ph] = part.box;
+      expect(px).toBeGreaterThan(x);
+      expect(py).toBeGreaterThan(y);
+      expect(px + pw).toBeLessThan(x + w);
+      expect(py + ph).toBeLessThan(y + h);
     }
   });
 
@@ -139,18 +148,24 @@ describe('Xiaoxiaoqing layered figure', () => {
     } });
     body.set({ roam: 'calm', hold: 3600 });
     body.step(1 / 60);
-    // Real transitions settle into both seated modes with both boots visible below the hem.
+    // Real sit/wake interpolation swaps the lower body and restores standing legs.
     for (const mode of ['sit', 'sleep', 'stand', 'sit', 'sleep', 'stand']) {
       body.do(mode);
       for (let i = 0; i < 180; i++) {
         body.step(1 / 60);
+        const seated = document.querySelector('[data-part="seatedBody"]');
+        const alpha = Number(seated.getAttribute('opacity'));
         for (const id of ['leftLeg', 'rightLeg']) {
           const leg = document.querySelector(`[data-part="${id}"]`);
-          expect(leg.getAttribute('transform')).toBe(`rotate(0 ${id === 'leftLeg' ? 119 : 139} 256)`);
-          expect(leg.getAttribute('opacity')).not.toBe('0');
+          expect(Number(leg.getAttribute('opacity')) + alpha).toBeCloseTo(1, 5);
         }
+        expect(Number.isFinite(body.layout().box.h)).toBe(true);
       }
     }
+    body.do('pitiful');
+    for (let i = 0; i < 30; i++) body.step(1 / 60);
+    expect(document.querySelector('[data-figure]').getAttribute('data-expression')).toBe('pitiful');
+    expect(document.querySelector('[data-fx="teary"]').getAttribute('opacity')).toBe('1');
     const point = body.layout().hit[0];
     body.pointer('down', { ...point, t: 100 });
     body.pointer('up', { ...point, t: 150 });

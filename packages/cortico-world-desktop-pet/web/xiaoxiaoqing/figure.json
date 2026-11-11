@@ -2,7 +2,7 @@
   "manifest": 2,
   "api": 2,
   "id": "xiaoxiaoqing",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "name": {
     "zh": "小小情",
     "zh-Hant": "小小情",
@@ -402,6 +402,23 @@
         "en": "confused expression"
       },
       "seconds": 0.9
+    },
+    {
+      "id": "pitiful",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "可怜",
+          "委屈巴巴"
+        ],
+        "en": [
+          "pleading"
+        ]
+      },
+      "about": {
+        "en": "A plaintive, watery-eyed pleading face, with drooping lids and a tiny downturned mouth"
+      },
+      "seconds": 2.4
     },
     {
       "id": "stand",
