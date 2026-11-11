@@ -7,7 +7,9 @@
   "atlases": {
     "body-atlas.png": "b42eb5364b2bfdaeb444416584d2cad06fbe1a1baefb006005d794b7b939aa99",
     "head-atlas.png": "1bcc2a40d79b04dd5029b18539817be929feb3326d994bcaf9bd873442d1d74b",
-    "seated.png": "4df8b1b9eb77c8d4fe6605fbd9117922f20f855733799b29d885a2c642405459"
+    "seated.png": "4df8b1b9eb77c8d4fe6605fbd9117922f20f855733799b29d885a2c642405459",
+    "portrait-sunflowers.png": "40b58c9576abf590f24d355b920480317e59e2d52142589fe8187f445c847b2b",
+    "portrait-sunhat.png": "223310186767e6c210d2fa5ad3f88e989f3a9a638787ad6189820a54bab6b0b2"
   },
   "layer_layout": "model.json",
   "original_figures_modified": false,
@@ -15,5 +17,21 @@
     "generator": "built-in image_gen",
     "references": "Existing generated body atlas for clothing; existing whale sitting layer for pose only",
     "prompt": "Same white/golden dress and charcoal tights; floor sitting with skirt spread on ground and both legs extended forward to the right, white boots low along ground; torso to neck only, separate arms/head, transparent background; not kneeling or squatting."
+  },
+  "approved_portraits": {
+    "sunflowers": {
+      "file": "portrait-sunflowers.png",
+      "sha256": "40b58c9576abf590f24d355b920480317e59e2d52142589fe8187f445c847b2b",
+      "copied_without_edit": true,
+      "source": "Project-generated, operator-approved third appearance version",
+      "rendering": "SVG clipping and masking in portrait.js; neutral facial pixels and hat retain their source proportions"
+    },
+    "sunhat": {
+      "file": "portrait-sunhat.png",
+      "sha256": "223310186767e6c210d2fa5ad3f88e989f3a9a638787ad6189820a54bab6b0b2",
+      "copied_without_edit": true,
+      "source": "Project-generated, operator-approved sunhat appearance version",
+      "rendering": "SVG clipping and masking in portrait.js; neutral facial pixels and hat retain their source proportions"
+    }
   }
 }

@@ -1,4 +1,5 @@
 /** Layered Xiaoxiaoqing figure, using the shared body's input, motion and event lifecycle. */
+import { mountPortraits } from './portrait.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
@@ -12,6 +13,8 @@ export function outfitOf(id) {
 const HEAD_TILT = { shy: 7, thinking: -8, smug: -6, pout: -4, confused: -7, worried: 3, cry: 4 };
 const GROUP = { air: [1, 1], drag: [1, 1], crouch: [1, 1], land: [1, 1], walk: [1, .5], run: [1, .5], dance: [.6, 0] };
 const EYE = { happy: 'closed', wink: 'closed', love: 'heart', flustered: 'squeezed', dragged: 'squeezed', squeeze: 'squeezed', dizzy: 'spiral', sleep: 'sleep', cry: 'sleep', bowing: 'sleep', sleepy: 'half', waking: 'half', content: 'half', smug: 'half', angry: 'half', determined: 'half', surprised: 'wide', scared: 'wide' };
+const HEAD_PIVOT = [128, 107];
+const REPLACED_HEAD = ['face', 'fringe', 'ribbonLeft', 'ribbonRight', 'flowerLeft', 'flowerRight', 'hat', 'stars'];
 
 /** Same semantic faces as the shared body and whale; painted for the single visible eye. */
 export function faceOf(frame, fc = {}) {
@@ -164,11 +167,16 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
       el('image', { href: sheet.url, width: sheet.width, height: sheet.height, 'clip-path': `url(#${uid}-${id})` }, image);
       parts[id] = wrapper;
     }
-    const eyeClip = el('clipPath', { id: `${uid}-eye-window`, clipPathUnits: 'userSpaceOnUse' }, defs);
-    el('rect', { x: 136, y: 80, width: 37, height: 27 }, eyeClip);
+    const neckHair = el('clipPath', { id: `${uid}-neck-hair`, clipPathUnits: 'userSpaceOnUse' }, defs);
+    el('path', { d: 'M98 105Q128 100 157 105L160 119L151 134H105L96 119Z' }, neckHair);
+    parts.hairBack.setAttribute('clip-path', `url(#${uid}-neck-hair)`);
+    const portraits = mountPortraits({ el, defs, head, back, torso, sheets, portraits: model.portraits, uid });
+    const eyeSprites = el('g', { 'data-group': 'eye-sprites' }, head);
+    for (const id of ['open', 'closed', 'half', 'wide']) eyeSprites.appendChild(parts[`eye-${id}`]);
+    for (const id of ['neutral', 'happy', 'talk', 'worried']) head.appendChild(parts[`mouth-${id}`]);
     const effects = el('g', { 'data-group': 'face-effects', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, head);
-    const eyeEffects = el('g', { 'data-group': 'eye-effects', transform: 'translate(153 92) scale(.8) translate(-163 -90)', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, head);
-    head.insertBefore(eyeEffects, parts.fringe);
+    const eyeWindow = el('g', { 'data-group': 'eye-window' }, head);
+    const eyeEffects = el('g', { 'data-group': 'eye-effects', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, eyeWindow);
     const fx = {};
     const eyeEffectIds = ['squeezed', 'heart', 'spiral', 'sleep', 'brow', 'sparkle', 'streams', 'teary'];
     const effect = (id, tag, attrs) => fx[id] = el(tag, { 'data-fx': id, opacity: 0, ...attrs }, eyeEffectIds.includes(id) ? eyeEffects : effects);
@@ -177,8 +185,9 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     effect('spiral', 'path', { d: 'M163 89c-2-4-7 0-4 4s12 0 9-7-17-7-18 1 16 17 23 7', fill: 'none', stroke: '#796180', 'stroke-width': 1.9 });
     effect('sleep', 'path', { d: 'M150 89Q163 101 177 89M175 91l4 1', fill: 'none', stroke: '#65505f', 'stroke-width': 1.8 });
     effect('pout', 'path', { d: 'M125 108q8-3 7 1q-1 2-5 2q6-1 5 3q-1 2-7 0', transform: 'translate(128 111) scale(.7) translate(-128 -111)', fill: 'none', stroke: '#795564', 'stroke-width': 1 });
+    effect('worried-mouth', 'path', { d: 'M-3.8 .7Q0-1.9 3.8 .7', fill: 'none', stroke: '#795564', 'stroke-width': .65 });
     effect('brow', 'path', { fill: 'none', stroke: '#81707c', 'stroke-width': 1.6 });
-    effect('blush', 'path', { d: 'M140 101h10M178 101h7', fill: 'none', stroke: '#e09b9f', 'stroke-width': 5 });
+    effect('blush', 'path', { d: 'M111 89h7M160 87h7', fill: 'none', stroke: '#e09b9f', 'stroke-width': 3 });
     effect('sweat', 'path', { d: 'M199 78q-7 10-4 13q5 5 8-1q1-3-4-12Z', fill: '#9ccddb', stroke: '#75aabf', 'stroke-width': .7 });
     effect('anger', 'path', { d: 'M195 57q8 0 8-8M210 49q0 8 8 8M218 64q-8 0-8 8M203 72q0-8-8-8', fill: 'none', stroke: '#c67278', 'stroke-width': 1.6 });
     effect('bang', 'path', { d: 'M216 35v15M216 55v1', fill: 'none', stroke: '#d6b55f', 'stroke-width': 2.8 });
@@ -195,7 +204,7 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     const orbit = effect('orbit', 'g', {});
     for (let i = 0; i < 3; i++) el('path', { d: 'M0-4l1.2 2.8L4-1L1.8 1l.6 3L0 2.5L-2.4 4l.6-3L-4-1l2.8-.2Z', fill: '#efd483', 'data-orbit': i }, orbit);
     mounted = parent;
-    nodes = { ...groups, parts, fx };
+    nodes = { ...groups, parts, fx, portraits, eyeSprites, eyeWindow, eyeEffects };
   }
 
   function draw(parent, fc, frame) {
@@ -227,13 +236,13 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     nodes.root.setAttribute('data-eye', p.eye);
     nodes.root.setAttribute('data-mouth', p.mouth);
     nodes.upper.setAttribute('transform', `translate(0 ${p.bodyY}) rotate(${p.upperAngle} 128 190)`);
-    nodes.head.setAttribute('transform', `translate(${p.headX} ${p.headY - p.bodyY}) rotate(${p.headAngle} 128 118)`);
+    nodes.head.setAttribute('transform', `translate(${p.headX} ${p.headY - p.bodyY}) rotate(${p.headAngle} ${HEAD_PIVOT.join(' ')})`);
     nodes.back.setAttribute('transform', nodes.head.getAttribute('transform'));
     nodes.torso.setAttribute('transform', 'translate(0 0)');
     rotate('hairBack', hair, 128, 29);
     rotate('fringe', hair * .25, 128, 28);
-    rotate('leftArm', p.leftArm, 110, 128);
-    rotate('rightArm', p.rightArm, 147, 128);
+    rotate('leftArm', p.leftArm, 105, 119);
+    rotate('rightArm', p.rightArm, 153, 119);
     // Grounded feet pivot at the sole; held legs kick from the hips.
     const legPivotY = ['drag', 'air'].includes(p.mode) ? 190 : 256;
     rotate('leftLeg', p.leftLeg, 119, legPivotY);
@@ -251,15 +260,26 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
     for (const id of ['body', 'leftLeg', 'rightLeg']) nodes.parts[id].setAttribute('opacity', String(1 - sitIn));
     show('stars', outfit === 'sunhat');
     nodes.parts.stars.setAttribute('opacity', outfit === 'sunhat' ? String(p.sparkleAlpha) : '0');
+    for (const id of REPLACED_HEAD) show(id, false);
+    const portrait = nodes.portraits.update(outfit, p);
+    const eyeDelta = [portrait.eye[0] - 153, portrait.eye[1] - 92];
+    const mouthDelta = [portrait.mouth[0] - 128, portrait.mouth[1] - 111];
+    nodes.eyeSprites.setAttribute('clip-path', portrait.clip);
+    nodes.eyeWindow.setAttribute('clip-path', portrait.clip);
+    nodes.eyeEffects.setAttribute('transform', `translate(${portrait.eye.join(' ')}) scale(.8) translate(-163 -90)`);
     for (const id of ['open', 'closed', 'half', 'wide']) {
-      const n = nodes.parts[`eye-${id}`]; show(`eye-${id}`, p.eye === id);
-      n.setAttribute('transform', `translate(${p.eyeX} ${p.eyeY})`);
-      if (p.brow !== 'none') n.setAttribute('clip-path', `url(#${uid}-eye-window)`); else n.removeAttribute('clip-path');
+      const n = nodes.parts[`eye-${id}`]; show(`eye-${id}`, portrait.eyeChanged && p.eye === id);
+      n.setAttribute('transform', `translate(${eyeDelta[0] + p.eyeX} ${eyeDelta[1] + p.eyeY})`);
     }
-    for (const id of ['neutral', 'happy', 'talk', 'worried']) show(`mouth-${id}`, p.mouth === id);
+    for (const id of ['neutral', 'happy', 'talk', 'worried']) {
+      show(`mouth-${id}`, portrait.mouthChanged && p.mouth === id && id !== 'worried');
+      nodes.parts[`mouth-${id}`].setAttribute('transform', `translate(${mouthDelta.join(' ')})`);
+    }
+    nodes.fx.pout.setAttribute('transform', `translate(${portrait.mouth.join(' ')}) scale(.7) translate(-128 -111)`);
+    nodes.fx['worried-mouth'].setAttribute('transform', `translate(${portrait.mouth.join(' ')})`);
     for (const [id, n] of Object.entries(nodes.fx)) {
       const value = ['squeezed', 'heart', 'spiral', 'sleep'].includes(id) ? p.eye === id
-        : id === 'pout' ? p.mouth === 'pout' : id === 'brow' ? p.brow !== 'none' : id === 'blush' ? p.blush : p[id];
+        : id === 'pout' ? p.mouth === 'pout' : id === 'worried-mouth' ? p.mouth === 'worried' : id === 'brow' ? p.brow !== 'none' : id === 'blush' ? p.blush : p[id];
       n.setAttribute('opacity', String(value === true ? 1 : value || 0));
     }
     nodes.fx.brow.setAttribute('d', p.brow === 'angry' ? 'M150 77Q163 72 177 69' : p.brow === 'sad' ? 'M150 69Q163 70 177 77' : 'M150 71Q163 64 177 72');
@@ -273,11 +293,11 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
 
     const turn = ([x, y], angle, cx, cy) => { const r = angle * Math.PI / 180; return [cx + (x - cx) * Math.cos(r) - (y - cy) * Math.sin(r), cy + (x - cx) * Math.sin(r) + (y - cy) * Math.cos(r)]; };
     const upperPoint = point => { const [x, y] = turn(point, p.upperAngle, 128, 190); return [x, y + p.bodyY]; };
-    const headPoint = point => { const [x, y] = turn(point, p.headAngle, 128, 118); return upperPoint([x + p.headX, y + p.headY - p.bodyY]); };
+    const headPoint = point => { const [x, y] = turn(point, p.headAngle, ...HEAD_PIVOT); return upperPoint([x + p.headX, y + p.headY - p.bodyY]); };
     const points = [];
     for (const [id, part] of Object.entries(model.parts)) {
       if (nodes.parts[id].getAttribute('opacity') === '0') continue;
-      const [x, y, w, h] = part.box;
+      const [x, y, w, h] = part.extent || part.box;
       for (let point of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {
         if (rotations[id]) point = turn(point, ...rotations[id]);
         if (id === 'leftLeg') point[1] += p.leftFootY;
@@ -287,11 +307,14 @@ export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage,
         points.push(project(...point));
       }
     }
+    const [hx0, hy0, hx1, hy1] = nodes.portraits.bounds(outfit);
+    for (const point of [[hx0, hy0], [hx1, hy0], [hx0, hy1], [hx1, hy1]]) points.push(project(...headPoint(point)));
     if (p.sweat || p.anger || p.bang || p.question || p.think || p.listen || p.orbit) for (const point of [[78, -5], [230, -5], [78, 118], [230, 118]]) points.push(project(...headPoint(point)));
     const xs = points.map(v => v[0]), ys = points.map(v => v[1]);
     extent = [Math.min(...xs) - 5, Math.min(...ys) - 5, Math.max(...xs) + 5, Math.max(...ys) + 5];
     const anchor = (x, y) => project(...headPoint([x, y]));
-    anchors = { gaze: anchor(153, 92), tear: anchor(145, 103), tears: [anchor(145, 103), anchor(163, 103)], z: anchor(190, 12), hearts: [extent[0] + 20, extent[2] - 20, extent[1] + 24], bubble: [(extent[0] + extent[2]) / 2, extent[1] - 8] };
+    const [ex, ey] = portrait.eye;
+    anchors = { gaze: anchor(ex, ey), tear: anchor(ex - 8, ey + 11), tears: [anchor(ex - 8, ey + 11), anchor(ex + 10, ey + 11)], z: anchor(190, 12), hearts: [extent[0] + 20, extent[2] - 20, extent[1] + 24], bubble: [(extent[0] + extent[2]) / 2, extent[1] - 8] };
     hits = [[...headPoint([128, 67]), 62], [...upperPoint([128, 165]), 39], [128 + p.seated * 38, 227 + p.seated * 15, 25]];
   }
 

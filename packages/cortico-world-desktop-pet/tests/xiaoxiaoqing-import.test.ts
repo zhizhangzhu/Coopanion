@@ -10,7 +10,7 @@ import { BUILTIN_PACKS, scanPacks } from '../src/packs.ts';
 it('imports the complete layered figure on an API 2 client with the original built-in figures', async () => {
   const source = fileURLToPath(new URL('../web/xiaoxiaoqing/', import.meta.url));
   const files = Object.fromEntries(readdirSync(source).map(name => ['xiaoxiaoqing/' + name, new Uint8Array(readFileSync(join(source, name)))]));
-  const zip = zipSync(files);
+  const zip = zipSync(files, { level: 1 });
   const parsed = filesFromZip(zip);
   if (typeof parsed === 'string') throw new Error(parsed);
   const dir = mkdtempSync(join(tmpdir(), 'xiaoxiaoqing-import-'));

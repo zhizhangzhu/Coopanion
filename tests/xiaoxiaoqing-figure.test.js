@@ -45,15 +45,43 @@ describe('Xiaoxiaoqing layered figure', () => {
     expect(poseOf({ mode: 'stand', sit: 0 }).seated).toBe(0);
   });
 
-  it('keeps all eye and mouth variants on the face', () => {
-    const [x, y, w, h] = model.parts.face.box;
-    for (const [id, part] of Object.entries(model.parts)) {
-      if (!id.startsWith('eye-') && !id.startsWith('mouth-')) continue;
-      const [px, py, pw, ph] = part.box;
-      expect(px).toBeGreaterThan(x);
-      expect(py).toBeGreaterThan(y);
-      expect(px + pw).toBeLessThan(x + w);
-      expect(py + ph).toBeLessThan(y + h);
+  it('uses approved head pixels at rest and only substitutes expression regions', async () => {
+    const doc = new JSDOM('<svg><g></g></svg>').window.document;
+    const g = doc.querySelector('g');
+    const figure = await createXiaoxiaoqingFigure(base, options());
+    for (const outfit of ['sunflowers', 'sunhat']) {
+      figure.setScheme('default-' + outfit);
+      figure.draw(g, {}, { t: 0, face: 'neutral' });
+      const portrait = g.querySelector(`[data-portrait="${outfit}"]`);
+      expect(portrait.getAttribute('opacity')).toBe('1');
+      expect(portrait.querySelector('image').getAttribute('href')).toContain('portrait-' + outfit + '.png');
+      expect(g.querySelector('[data-part="eye-open"]').getAttribute('opacity')).toBe('0');
+      expect(g.querySelector('[data-part="mouth-neutral"]').getAttribute('opacity')).toBe('0');
+      const spec = model.portraits[outfit];
+      for (let i = 0; i < 2; i++) expect(figure.anchors.gaze[i]).toBeCloseTo(spec.origin[i] + spec.gaze[i] * spec.scale, 9);
+      const eyeMask = doc.getElementById(portrait.querySelector('image').getAttribute('mask').slice(5, -1));
+      expect(eyeMask.querySelector('path').getAttribute('opacity')).toBe('0');
+      figure.draw(g, {}, { t: 0, face: 'happy' });
+      expect(eyeMask.querySelector('path').getAttribute('opacity')).toBe('1');
+      expect(g.querySelector('[data-group="eye-sprites"]').getAttribute('clip-path')).toContain(outfit + '-visible-eye');
+      const clip = doc.getElementById(g.querySelector('[data-group="eye-sprites"]').getAttribute('clip-path').slice(5, -1));
+      expect(clip.children.length).toBeGreaterThan(0);
+      for (const child of clip.children) expect(['path', 'rect', 'circle', 'ellipse']).toContain(child.tagName);
+    }
+    figure.dispose();
+  });
+
+  it('connects each approved neck across the jaw and both standing and seated collars', () => {
+    for (const spec of Object.values(model.portraits)) {
+      const neckTop = spec.origin[1] + spec.neck[1] * spec.scale;
+      const neckBottom = neckTop + spec.neck[3] * spec.scale;
+      const jaw = spec.origin[1] + spec.jaw * spec.scale;
+      expect(neckTop).toBeLessThan(jaw);
+      for (const id of ['body', 'seatedBody']) {
+        const collar = model.parts[id].box[1];
+        expect(jaw).toBeLessThan(collar);
+        expect(neckBottom).toBeGreaterThan(collar);
+      }
     }
   });
 
@@ -111,11 +139,11 @@ describe('Xiaoxiaoqing layered figure', () => {
     const figure = await createXiaoxiaoqingFigure(base, options());
     figure.draw(g, {}, { t: 0, face: 'neutral' });
     expect(g.querySelectorAll('[data-part]').length).toBe(Object.keys(model.parts).length);
-    expect(g.querySelectorAll('clipPath').length).toBe(Object.keys(model.parts).length + 1);
+    expect(g.querySelectorAll('clipPath').length).toBeGreaterThan(Object.keys(model.parts).length);
     expect(g.querySelector('[data-part="hat"]').getAttribute('opacity')).toBe('0');
     figure.setScheme('default-sunhat');
     figure.draw(g, {}, { t: 1, face: 'happy', blink: 1 });
-    expect(g.querySelector('[data-part="hat"]').getAttribute('opacity')).toBe('1');
+    expect(g.querySelector('[data-portrait="sunhat"]').getAttribute('opacity')).toBe('1');
     expect(g.querySelector('[data-part="flowerLeft"]').getAttribute('opacity')).toBe('0');
     expect(g.querySelector('[data-part="eye-closed"]').getAttribute('opacity')).toBe('1');
     // A landing spring changes the native window crop together with the drawn silhouette.
