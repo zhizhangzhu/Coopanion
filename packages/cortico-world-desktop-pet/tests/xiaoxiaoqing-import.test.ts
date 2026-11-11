@@ -37,7 +37,7 @@ it('imports the complete layered figure on an API 2 client with the original bui
     expect(await importer.install(update.token, ['xiaoxiaoqing'], ['xiaoxiaoqing'])).toEqual({ installed: ['xiaoxiaoqing'] });
     expect(packs().filter(p => p.id === 'xiaoxiaoqing')).toHaveLength(1);
     expect(packs().find(p => p.id === 'xiaoxiaoqing')!.manifest.version).toBe(manifest.version);
-    for (const file of ['master-clean.png', 'master-reference.png', 'far-arm.png', 'sunhat-left-bow.png', 'geometry.js']) expect(readFileSync(join(installed.dir, file)).equals(readFileSync(join(source, file))), file).toBe(true);
+    for (const file of ['master-clean.png', 'master-reference.png', 'far-arm.png', 'sunhat-left-bow.png', 'seated-lower.png', 'geometry.js']) expect(readFileSync(join(installed.dir, file)).equals(readFileSync(join(source, file))), file).toBe(true);
     for (const file of ['body-atlas.png', 'seated.png', 'portrait-sunhat.png', 'directional-heads.png']) expect(readdirSync(installed.dir)).not.toContain(file);
     expect(packs().find(p => p.id === 'xiaoxiaoqing')!.manifest.vocab.some(v => v.id === 'pitiful')).toBe(true);
   } finally {

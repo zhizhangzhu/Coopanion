@@ -10,7 +10,8 @@
     "master-clean.png": "b33ded0a63f48fa336d8f2a566f17b5564ff45c4f7617143f6ba5154776afbc8",
     "master-underlay.png": "680c9652341662ce84a8d1184557d4de46dd3dc24c64d732a3761e477a76ec20",
     "far-arm.png": "9b85a8ea64cb1dba71fa28357b48068b73dc3db2a337a6adef06529ab826e3eb",
-    "sunhat-left-bow.png": "e2342e19d6f38382439273c0b28e8c5b6ada5c2d0c995062ae89dd254deb8e92"
+    "sunhat-left-bow.png": "e2342e19d6f38382439273c0b28e8c5b6ada5c2d0c995062ae89dd254deb8e92",
+    "seated-lower.png": "0a94ba40ae115fa8a09698ae976c985fc21dee503aad9c713b6c1dec28262f20"
   },
   "layer_layout": "model.json",
   "original_figures_modified": false,
@@ -21,7 +22,7 @@
     "master-reference.png": "One continuous 20–25 degree facing-right chibi master, same silver hair, one grey-lilac eye, centered small mouth, smooth neck and natural continuous sleeve/shoulder anatomy; white/gold/cyan costume, black tights and U-trim boots, no headwear or stars.",
     "master-clean.png": "Precise local edit of the same master: remove only eye, brow and mouth marks, preserve exact canvas, silhouette, pose and shading.",
     "master-underlay.png": "Same registered clean master; remove sleeves and hands and inpaint the previously hidden dress and slim torso contour, without shoulder balls or sockets.",
-    "rendering": "Continuous master mesh and original registered eye/brow pixels. Both sleeves stay in a single pass, with the registered bodice covering their roots. Near shoulder pivot sits deeper in the bodice. Seated boots use actual shoe-outline contacts rather than transparent crop corners.",
+    "rendering": "Continuous master mesh and original eye/brow pixels remain unchanged in standing. Sitting uses a dedicated gathered skirt and visibly separated knees/boots; garment-only mixed textures remove the standing skirt while preserving hair and upper costume.",
     "runtime": "Shared kit.createRig, the same mesh renderer as the whale figure. No changes to whale or Coo assets."
   },
   "complete_far_arm": {
@@ -43,5 +44,15 @@
     "version": "1.8.1",
     "source": "Existing sunhat-left-bow.png, unchanged pixels",
     "rendering": "Native SVG clipping splits the painted underside behind the head. Crown/front brim and ribbon-detail overlay stay in front. Both layers share head/upper-body transforms."
+  },
+  "dedicated_seated_lower": {
+    "version": "1.9.0",
+    "generator": "built-in image_gen",
+    "references": [
+      "Project-generated master-clean.png for costume and shading",
+      "Operator-provided whale screenshot for sitting pose only"
+    ],
+    "prompt": "Headless/armless waist-down floor-sitting sprite: compact white/gold skirt with cyan lining gathered over lap and spread onto floor; both charcoal-tights knees separated and visible beyond hem, both white U-trim boots fully visible in staggered near/far perspective facing right. No kneeling, squatting, standing legs or long standing A-line skirt covering knees. No head/hair/arms/background/shadow. Refine attachment edge to a plain white/gold waist seam, remove beaded collar; genuine transparent outside silhouette.",
+    "rendering": "Independent seated lower-body layer behind the registered upper master. Standing skirt pixels fade out through a garment-only mask, standing legs fade out, new lower body fades in. Head, neck, hair, upper costume, sleeves and headwear retain their existing artwork. Sleep uses the same seated layer; standing restores the original textures."
   }
 }

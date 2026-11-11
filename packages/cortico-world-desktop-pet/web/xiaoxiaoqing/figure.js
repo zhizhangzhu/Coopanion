@@ -164,6 +164,14 @@ export async function createXiaoxiaoqingFigure(base, opts) {
         for(const [key,p]of Object.entries(model.parts))if(key.endsWith('Leg'))c.fill(new Path2D(p.path));
       }
       rig.upload(id,cv);
+      if(id==='main'||id==='bodyCover'){
+        const seated=doc.createElement('canvas');seated.width=w;seated.height=h;
+        const sc=seated.getContext('2d');sc.drawImage(cv,0,0);sc.translate(-x,-y);
+        sc.clip(new Path2D(model.seated.removeStandingSkirt));sc.globalCompositeOperation='destination-out';
+        const fade=sc.createLinearGradient(0,model.seated.fadeBand[0],0,model.seated.fadeBand[1]);
+        fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,1)');
+        sc.fillStyle=fade;sc.fillRect(x,y,w,h);rig.upload(id+'@mix',seated);
+      }
     }
     const upper=el('g',{'data-group':'upper-features'},root),head=el('g',{'data-group':'head-features'},upper);
     const native=el('g',{transform:`translate(${model.origin.join(' ')}) scale(${model.scale})`},head);
@@ -241,7 +249,11 @@ export async function createXiaoxiaoqingFigure(base, opts) {
     for(const star of nodes.fx.orbit.children){const a=(raw.t||0)*3.2+Number(star.getAttribute('data-orbit'))*Math.PI*2/3;star.setAttribute('transform',`translate(${128+35*Math.cos(a)} ${8+5*Math.sin(a)})`)}
     for(const[id,n]of Object.entries(nodes.props)){const show=['hat','hatBack'].includes(id)?appearance.headwear==='sunhat':id==='stars'?appearance.stars:appearance.headwear==='sunflowers';n.setAttribute('opacity',show?(id==='stars'?String(p.sparkleAlpha):'1'):'0')}
     const points=[];
-    for(const[id,part]of Object.entries(model.parts)){const[x,y,w,h]=part.box;for(let j=0;j<=part.grid[1];j++)for(let i=0;i<=part.grid[0];i++)points.push(frame.point(id,[x+w*i/part.grid[0],y+h*j/part.grid[1]]))}
+    for(const[id,part]of Object.entries(model.parts)){
+      if((frame.states.alpha?.[id]??1)<.001)continue;
+      const[x,y,w,height]=part.box,h=p.seated>.999&&part.parent==='main'?Math.min(height,model.seated.upperVisibleY-y):height;
+      for(let j=0;j<=part.grid[1];j++)for(let i=0;i<=part.grid[0];i++)points.push(frame.point(id,[x+w*i/part.grid[0],y+h*j/part.grid[1]]));
+    }
     for(const[id,part]of Object.entries(model.accessories)){if(nodes.props[id].getAttribute('opacity')==='0')continue;const[x,y,w,h]=part.box;for(const pt of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]])points.push(frame.point('head',pt))}
     if(p.sweat||p.anger||p.bang||p.question||p.think||p.listen||p.orbit)for(const pt of [[80,-5],[220,-5],[80,115],[220,115]])points.push(frame.point('head',pt));
     const project=([x,y])=>[128+(x-128)*cx,py+(y-py)*cy];const projected=points.map(project),xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);extent=[Math.min(...xs)-3,Math.min(...ys)-3,Math.max(...xs)+3,Math.max(...ys)+3];

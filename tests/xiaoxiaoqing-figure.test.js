@@ -38,6 +38,7 @@ describe('registered Xiaoxiaoqing master',()=>{
   it('leaves the registered geometry unchanged in the neutral standing pose',()=>{
     const pose=poseOf({t:0,mode:'idle',face:'neutral'}),frame=frameGeometry(model,pose);
     for(const [id,part]of Object.entries(model.parts)){
+      if(frame.states.alpha?.[id]===0)continue;
       const [x,y,w,h]=part.box;
       for(const p of [[x,y],[x+w,y+h],[x+w*.5,y+h*.5]])frame.point(id,p).forEach((v,i)=>expect(v).toBeCloseTo(p[i],8));
     }
@@ -95,18 +96,17 @@ describe('registered Xiaoxiaoqing master',()=>{
       for(const id of ['leftLeg','rightLeg']){const [x,y]=model.parts[id].ankle,a=frame.point(id,[x-1,y+8]),b=frame.point(id,[x+1,y+8]);expect(a[1]).toBeCloseTo(b[1],8)}
     }
   });
-  it('extends seated legs forward along the floor without shortening their artwork',()=>{
-    const p=poseOf({mode:'sit',sit:1}),frame=frameGeometry(model,p);
-    for(const id of ['leftLeg','rightLeg']){
-      expect(frame.legPoses[id].a).toBeLessThan(-75);
-      const part=model.parts[id],hip=frame.point(id,part.pivot),foot=frame.point(id,[part.pivot[0],part.box[1]+part.box[3]]);
-      expect(foot[0]-hip[0]).toBeGreaterThan(45);
-      expect(Math.hypot(foot[0]-hip[0],foot[1]-hip[1])).toBeGreaterThan(50);
-    }
-    expect(p.bodyY).toBeGreaterThan(45);
-    expect(frame.legPoses.leftLeg.a).not.toBe(frame.legPoses.rightLeg.a);
-    for(const id of ['leftLeg','rightLeg'])expect(Math.max(...model.parts[id].sole.map(point=>frame.point(id,point)[1]))).toBeCloseTo(256,8);
-    expect(p.upperAngle).toBeLessThan(0);
+  it('replaces the standing skirt and legs with a dedicated seated lower body',()=>{
+    const seated=frameGeometry(model,poseOf({mode:'sit',sit:1}));
+    expect(seated.states.mix).toBe(1);expect(seated.states.alpha).toEqual({leftLeg:0,rightLeg:0,seatedLower:1});
+    expect(model.atlases[model.parts.seatedLower.atlas].file).toBe('seated-lower.png');
+    const [x,y,w,h]=model.parts.seatedLower.box;
+    expect(seated.point('seatedLower',[x+w,y+h])[1]).toBeCloseTo(256,4);
+    const middle=frameGeometry(model,poseOf({mode:'sit',sit:.5}));
+    expect(middle.states.mix).toBeCloseTo(.5,8);expect(middle.states.alpha.seatedLower).toBeCloseTo(.5,8);
+    const standing=frameGeometry(model,poseOf({mode:'idle',sit:0}));
+    expect(standing.states.mix).toBe(0);expect(standing.states.alpha).toEqual({leftLeg:1,rightLeg:1,seatedLower:0});
+    for(let sit=0;sit<=1;sit+=.05){const frame=frameGeometry(model,poseOf({mode:'sit',sit}));expect(frame.point('seatedLower',[x+w/2,y+h/2]).every(Number.isFinite)).toBe(true)}
   });
   it('keeps all expression semantics and gesture targets distinct',()=>{
     const signatures=new Set();for(const face of kit.KIT_EXPRESSIONS){const f=faceOf({face,t:1},kit.FACES[face].f(1,{drowse:0,modeT:1}));signatures.add(JSON.stringify({...f,face:undefined}))}

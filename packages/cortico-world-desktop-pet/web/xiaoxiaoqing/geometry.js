@@ -28,6 +28,9 @@ export function frameGeometry(model, pose) {
     return [p[0]-x,p[1]-y];
   };
   const states={ upper:{a:pose.upperAngle,ty:pose.bodyY}, head:{a:pose.headAngle,tx:pose.headX,ty:pose.headY-pose.bodyY}, main:{fn:main} };
+  states.mix=pose.seated;
+  states.alpha={leftLeg:1-pose.seated,rightLeg:1-pose.seated,seatedLower:pose.seated};
+  states.seatedLower={fn:(u,v,x,y)=>[0,pose.bodyY-model.seated.bodyDrop]};
   for(const [id,angle] of [['leftArm',pose.leftArm],['rightArm',pose.rightArm]]) {
     const part=model.parts[id];
     states[id]={fn:(u,v,x,y)=>{const q=sleevePoint([x,y],angle,part.pivot);return[q[0]-x,q[1]-y]}};

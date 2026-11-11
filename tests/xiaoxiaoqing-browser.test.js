@@ -91,6 +91,25 @@ it.runIf(chrome && existsSync(chrome))('matches its master in both directions an
    expect(samples[1][0]).not.toEqual(samples[1][1]);expect(samples[1][1]).toEqual(samples[1][2]);
    expect(delta(samples[2][0],samples[2][1])).toBeLessThanOrEqual(4);expect(delta(samples[2][0],samples[2][2])).toBeGreaterThan(20);
   }
+  for(const facing of [1,-1]){
+   await evaluate(`document.getElementById('pet').setAttribute('transform','${facing<0?'translate(256 0) scale(-1 1)':''}');subject.figure.setScheme('default-none');subject.opts.renderScale=3;render({facing:${facing}})`);
+   const standing=await capture();
+   const seatedPixels=await evaluate(`(()=>{
+    const result=[],model=subject.opts.model,part=model.parts.seatedLower,[sx,sy,sw,sh]=part.source,[x,y,w,h]=part.box;
+    for(const mode of ['sit','sleep']){
+     render({facing:${facing},mode,sit:1,face:mode==='sleep'?'sleep':'neutral'});
+     const c=document.createElement('canvas');c.width=1095;c.height=990;const ctx=c.getContext('2d');ctx.drawImage(document.querySelector('[data-figure] canvas'),0,0);
+     result.push(Object.fromEntries(Object.entries(model.seated.landmarks).map(([id,[u,v]])=>[id,Array.from(ctx.getImageData(Math.round((x+(u-sx)*w/sw+55)*3),Math.round((y+(v-sy)*h/sh+40)*3),1,1).data)])));
+    }
+    for(const sit of [.75,.5,.25,0])render({facing:${facing},mode:'idle',sit});
+    return result;
+   })()`);
+   for(const pixels of seatedPixels){
+    for(const id of ['nearKnee','farKnee']){expect(pixels[id][3]).toBeGreaterThan(240);expect(Math.max(...pixels[id].slice(0,3))).toBeLessThan(145)}
+    for(const id of ['nearBoot','farBoot']){expect(pixels[id][3]).toBeGreaterThan(240);expect(Math.min(...pixels[id].slice(0,3))).toBeGreaterThan(165)}
+   }
+   const restored=await capture();expect((await evaluate(`diff(${JSON.stringify(standing)},${JSON.stringify(restored)},${facing})`)).all).toBeLessThan(.05);
+  }
   await evaluate('subject.figure.dispose()');expect(await evaluate("document.querySelector('[data-figure]')===null")).toBe(true);
   const body=await evaluate(`(async()=>{const root=document.createElement('div');document.body.appendChild(root);const events=[];const body=await subject.createBody(subject.base,{...subject.opts,renderScale:.5,host:{root,bounds:()=>({W:700,H:600,floorY:570,S:1}),emit:(kind,detail)=>events.push({kind,detail}),sound:()=>{},start:{x:350,facing:1}}});body.set({hold:3600});for(let i=0;i<3;i++)body.step(1/60);let p=body.layout().hit[0];body.pointer('down',{...p,t:100});body.pointer('up',{...p,t:150});body.pointer('down',{...p,t:300});body.pointer('move',{x:p.x+25,y:p.y-40,t:350});for(let i=0;i<12;i++)body.step(1/60);const held={mode:body.layout().mode,eye:root.querySelector('[data-figure]').dataset.eye};body.pointer('up',{x:p.x+25,y:p.y-40,t:700});for(let i=0;i<120;i++)body.step(1/60);const finite=[];for(const word of ['sit','stand','wave','jump','dance','walk','run']){body.do(word);for(let i=0;i<6;i++)body.step(1/60);const l=body.layout();finite.push(Number.isFinite(l.box.w)&&Number.isFinite(l.box.h))}body.dispose();return{events,held,finite,disposed:root.querySelector('svg')===null}})()`);
   expect(body.events.some(e=>e.kind==='touch')).toBe(true);expect(body.held).toEqual({mode:'drag',eye:'squeezed'});expect(body.finite.every(Boolean)).toBe(true);expect(body.disposed).toBe(true);
