@@ -1,5 +1,5 @@
 /** Layered Xiaoxiaoqing figure, using the shared body's input, motion and event lifecycle. */
-import { mountPortraits } from './portrait.js';
+import { masterPoint, frameGeometry } from './geometry.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
@@ -22,7 +22,6 @@ export function outfitOf(id) {
 const HEAD_TILT = { shy: 7, thinking: -8, smug: -6, pout: -4, confused: -7, worried: 3, cry: 4 };
 const GROUP = { air: [1, 1], drag: [1, 1], crouch: [1, 1], land: [1, 1], walk: [1, .5], run: [1, .5], dance: [.6, 0] };
 const EYE = { happy: 'closed', wink: 'closed', love: 'heart', flustered: 'squeezed', dragged: 'squeezed', squeeze: 'squeezed', dizzy: 'spiral', sleep: 'sleep', cry: 'sleep', bowing: 'sleep', sleepy: 'half', waking: 'half', content: 'half', smug: 'half', angry: 'half', determined: 'half', surprised: 'wide', scared: 'wide' };
-const HEAD_PIVOT = [128, 107];
 
 /** Same semantic faces as the shared body and whale; painted for the single visible eye. */
 export function faceOf(frame, fc = {}) {
@@ -86,7 +85,7 @@ export function poseOf(frame, outfit = 'sunflowers', fc = {}) {
   if (held) headAngle += swing * .25;
   headAngle += nod * 3 + shake * 2.5;
   headAngle += bow * 10 + wave * 4;
-  let leftArm = moving ? -gait[0] * 1.5 : 8, rightArm = moving ? -gait[1] * 1.5 : -4;
+  let leftArm = moving ? -gait[0] * 1.5 : 0, rightArm = moving ? -gait[1] * 1.5 : 0;
   if (airborne) { leftArm = 35; rightArm = -28; }
   if (held) { leftArm = 62 + 14 * Math.sin(t * 13); rightArm = -45 - 12 * Math.sin(t * 13 + 1.3); }
   if (['happy', 'love'].includes(face.face)) { leftArm += 12 + 5 * Math.sin(t * 8); rightArm -= 8 + 4 * Math.sin(t * 8); }
@@ -103,7 +102,7 @@ export function poseOf(frame, outfit = 'sunflowers', fc = {}) {
   rightArm += (-100 - 13 * Math.sin(t * 15) - rightArm) * wave;
   leftArm += (-10 - leftArm) * shiver + shiver * 1.4 * Math.sin(t * 47) + flap * 9 * Math.sin(t * 24);
   rightArm += (8 - rightArm) * shiver - shiver * 1.2 * Math.sin(t * 43 + 1) - flap * 9 * Math.sin(t * 21);
-  const bodyY = seated * 63 + clamp((frame.low || 0) - sitting * 29, 0, 4);
+  const bodyY = seated * 52 + clamp((frame.low || 0) - sitting * 29, 0, 4);
   return {
     ...face, outfit: outfitOf(outfit), mode, seated,
     headAngle, headX: clamp(Number(frame.look?.[0]) || 0, -8, 8) * .17 + shake * 4,
@@ -134,265 +133,109 @@ export function shapeCompensation(transform, facing = 1) {
 
 let serial = 0;
 
-export function legTransform(part, angle, lift, grounded) {
-  const bootAngle = grounded ? -angle : 0;
-  const radians = angle * Math.PI / 180;
-  const [hx, hy] = part.pivot, [ax, ay] = part.ankle;
-  const ankleY = hy + (ax - hx) * Math.sin(radians) + (ay - hy) * Math.cos(radians);
-  const y = grounded ? 256 - (ankleY + part.sole[1] - ay) + lift : 0;
-  return { angle, bootAngle, y };
-}
-
-export async function createXiaoxiaoqingFigure(base, { model, scheme, loadImage, asset }) {
-  const sheets = await Promise.all(model.atlases.map(async a => {
-    const url = asset(a.file);
-    const image = await loadImage(url);
-    return { ...a, url: String(url), width: image.naturalWidth || image.width, height: image.naturalHeight || image.height };
-  }));
-  const uid = `xiaoxiaoqing-${++serial}`;
-  let appearance = appearanceOf(scheme), outfit = appearance.headwear, mounted = null, nodes = {}, lastT = null, hair = 0, ornament = 0;
-  let shape = { x: 1, y: 1, pivot: 256 }, extent = [30, -18, 226, 260], anchors = null;
-  let hits = [[128, 67, 62], [128, 165, 39], [128, 227, 25]];
-  let groupTiltShare = 0, groupLeanShare = 0, runShare = 0, facing = 1, headTurn = 0;
-  const project = (x, y) => [128 + (x - 128) * shape.x, shape.pivot + (y - shape.pivot) * shape.y];
-
-  function mount(parent) {
-    const doc = parent.ownerDocument;
-    const el = (tag, attrs, container = parent) => {
-      const n = doc.createElementNS(SVG, tag);
-      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
-      container.appendChild(n);
-      return n;
-    };
-    const root = el('g', { 'data-figure': 'xiaoxiaoqing' });
-    const defs = el('defs', {}, root);
-    const legs = el('g', { 'data-group': 'legs' }, root);
-    const upper = el('g', { 'data-group': 'upper' }, root);
-    const back = el('g', { 'data-group': 'back' }, upper);
-    const farArm = el('g', { 'data-group': 'far-arm' }, upper);
-    const armRoot = el('g', { 'data-group': 'shoulder-underlay' }, upper);
-    const torso = el('g', { 'data-group': 'torso' }, upper);
-    const nearArm = el('g', { 'data-group': 'near-arm' }, upper);
-    const head = el('g', { 'data-group': 'head' }, upper);
-    const arms = el('g', { 'data-group': 'arms' }, upper);
-    const groups = { root, upper, back, legs, torso, head, arms, nearArm, farArm, armRoot };
-    const parts = {}, feet = {}, shoulders = {};
-    for (const [id, part] of Object.entries(model.parts)) {
-      const sheet = sheets[part.atlas];
-      const [x, y, w, h] = part.box;
-      const wrapper = el('g', { 'data-part': id }, groups[part.group]);
-      const clip = el('clipPath', { id: `${uid}-${id}`, clipPathUnits: 'userSpaceOnUse' }, defs);
-      const [sx, sy, sw, sh] = part.source;
-      if (part.path) el('path', { d: part.path }, clip); else el('rect', { x: sx, y: sy, width: sw, height: sh }, clip);
-      const paint = container => {
-        const image = el('svg', { x, y, width: w, height: h, viewBox: part.source.join(' '), preserveAspectRatio: 'xMidYMid meet', overflow: 'hidden' }, container);
-        el('image', { href: sheet.url, width: sheet.width, height: sheet.height, 'clip-path': `url(#${uid}-${id})` }, image);
-      };
-      if (part.ankle) {
-        const split = part.ankle[1];
-        for (const [key, top, height] of [['shin', y, split - y + 1.5], ['foot', split - 1.5, y + h - split + 1.5]]) {
-          const cut = el('clipPath', { id: `${uid}-${id}-${key}`, clipPathUnits: 'userSpaceOnUse' }, defs);
-          el('rect', { x: x - 1, y: top, width: w + 2, height }, cut);
-          const layer = el('g', key === 'foot' ? { 'data-foot': id } : {}, wrapper);
-          const bounded = el('g', { 'clip-path': `url(#${uid}-${id}-${key})` }, layer);
-          paint(bounded);
-          if (key === 'foot') feet[id] = layer;
-        }
-      } else if (part.shoulderSplit) {
-        const under = el('g', { 'data-shoulder': id }, armRoot);
-        const cap = el('clipPath', { id: `${uid}-${id}-cap`, clipPathUnits: 'userSpaceOnUse' }, defs);
-        el('rect', { x: x - 2, y: y - 2, width: w + 4, height: part.shoulderSplit - y + 2.5 }, cap);
-        const joint = el('g', { 'clip-path': `url(#${uid}-${id}-cap)` }, under);
-        paint(joint); shoulders[id] = under;
-        const cut = el('clipPath', { id: `${uid}-${id}-sleeve`, clipPathUnits: 'userSpaceOnUse' }, defs);
-        el('rect', { x: x - 2, y: part.shoulderSplit, width: w + 4, height: y + h - part.shoulderSplit + 2 }, cut);
-        const sleeve = el('g', { 'clip-path': `url(#${uid}-${id}-sleeve)` }, wrapper);
-        paint(sleeve);
-      } else paint(wrapper);
-      parts[id] = wrapper;
-    }
-    legs.appendChild(parts.leftLeg);
-    const collarSkin = el('ellipse', { ...model.collar, fill: '#f8dcd6', 'data-joint': 'collar' }, torso);
-    const portraits = mountPortraits({ el, defs, head, back, torso, sheets, portraits: model.portraits, uid });
-    for (const id of ['flowerLeft', 'flowerRight', 'hat', 'stars']) head.appendChild(parts[id]);
-    const eyeClip = el('g', { 'data-group': 'eye-clipping' }, head);
-    const eyeSprites = el('g', { 'data-group': 'eye-sprites' }, eyeClip);
-    for (const id of ['open', 'closed', 'half', 'wide']) eyeSprites.appendChild(parts[`eye-${id}`]);
-    const effects = el('g', { 'data-group': 'face-effects', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, head);
-    const eyeWindow = el('g', { 'data-group': 'eye-window' }, head);
-    const eyeEffects = el('g', { 'data-group': 'eye-effects', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, eyeWindow);
-    const fx = {};
-    const eyeEffectIds = ['squeezed', 'heart', 'spiral', 'sleep', 'brow', 'sparkle', 'streams', 'teary'];
-    const effect = (id, tag, attrs) => fx[id] = el(tag, { 'data-fx': id, opacity: 0, ...attrs }, eyeEffectIds.includes(id) ? eyeEffects : effects);
-    effect('squeezed', 'path', { d: 'M173 81L158 90L173 99', fill: 'none', stroke: '#79616b', 'stroke-width': 2.1 });
-    effect('heart', 'path', { d: 'M163 82C153 73 145 88 163 101C181 88 173 73 163 82Z', fill: '#c77992', stroke: '#735466', 'stroke-width': .8 });
-    effect('spiral', 'path', { d: 'M163 89c-2-4-7 0-4 4s12 0 9-7-17-7-18 1 16 17 23 7', fill: 'none', stroke: '#796180', 'stroke-width': 1.9 });
-    effect('sleep', 'path', { d: 'M150 89Q163 101 177 89M175 91l4 1', fill: 'none', stroke: '#65505f', 'stroke-width': 1.8 });
-    effect('pout', 'path', { d: 'M125 108q8-3 7 1q-1 2-5 2q6-1 5 3q-1 2-7 0', transform: 'translate(128 111) scale(.7) translate(-128 -111)', fill: 'none', stroke: '#795564', 'stroke-width': 1 });
-    effect('worried-mouth', 'path', { d: 'M-3.8 .7Q0-1.9 3.8 .7', fill: 'none', stroke: '#795564', 'stroke-width': .65 });
-    const mouth = el('g', { 'data-mouth-layer': 'shared', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, head);
-    const mouthStroke = '#936d76';
-    const mouths = {
-      neutral: el('path', { d: 'M-4 0Q-2 2 0 .2Q2 2 4 0', fill: 'none', stroke: mouthStroke, 'stroke-width': .65 }, mouth),
-      happy: el('path', { d: 'M-4-.7Q0 .8 4-.7Q3.5 4 0 4Q-3.5 4-4-.7Z', fill: '#efb1ae', stroke: mouthStroke, 'stroke-width': .55 }, mouth),
-      talk: el('ellipse', { cx: 0, cy: 1, rx: 2.3, ry: 3.1, fill: '#e5a7a7', stroke: mouthStroke, 'stroke-width': .55 }, mouth),
-    };
-    effect('brow', 'path', { fill: 'none', stroke: '#81707c', 'stroke-width': 1.6 });
-    effect('blush', 'path', { d: 'M111 89h7M160 87h7', fill: 'none', stroke: '#e09b9f', 'stroke-width': 3 });
-    effect('sweat', 'path', { d: 'M199 78q-7 10-4 13q5 5 8-1q1-3-4-12Z', fill: '#9ccddb', stroke: '#75aabf', 'stroke-width': .7 });
-    effect('anger', 'path', { d: 'M195 57q8 0 8-8M210 49q0 8 8 8M218 64q-8 0-8 8M203 72q0-8-8-8', fill: 'none', stroke: '#c67278', 'stroke-width': 1.6 });
-    effect('bang', 'path', { d: 'M216 35v15M216 55v1', fill: 'none', stroke: '#d6b55f', 'stroke-width': 2.8 });
-    effect('question', 'path', { d: 'M206 40q0-12 9-9q10 4 0 12v4M215 53v1', fill: 'none', stroke: '#d6b55f', 'stroke-width': 2.5 });
-    const think = effect('think', 'g', {});
-    for (let i = 0; i < 3; i++) el('circle', { cx: 200 + i * 9, cy: 38 - i * 9, r: 2 + i, fill: '#d9d0e1' }, think);
-    effect('listen', 'path', { d: 'M202 70q9 9 0 18M208 66q14 13 0 26', fill: 'none', stroke: '#d6b55f', 'stroke-width': 1.7 });
-    effect('sparkle', 'path', { d: 'M163 81l2 6l6 2l-6 2l-2 6l-2-6l-6-2l6-2Z', fill: '#ffe6a3', stroke: '#b9a568', 'stroke-width': .5 });
-    effect('streams', 'path', { d: 'M152 96q3 9 0 16M176 96q-3 9 0 16', fill: 'none', stroke: '#9bcbd8', 'stroke-width': 3 });
-    const tears = effect('teary', 'g', {});
-    el('path', { d: 'M150 98Q163 107 176 98Q165 113 150 98Z', fill: '#b8d5eb', opacity: .8 }, tears);
-    el('ellipse', { cx: 157, cy: 94, rx: 3, ry: 2, fill: '#fff', opacity: .9 }, tears);
-    el('circle', { cx: 169, cy: 98, r: 1.5, fill: '#fff' }, tears);
-    const orbit = effect('orbit', 'g', {});
-    for (let i = 0; i < 3; i++) el('path', { d: 'M0-4l1.2 2.8L4-1L1.8 1l.6 3L0 2.5L-2.4 4l.6-3L-4-1l2.8-.2Z', fill: '#efd483', 'data-orbit': i }, orbit);
-    mounted = parent;
-    nodes = { ...groups, parts, feet, shoulders, mouth, mouths, fx, portraits, eyeClip, eyeSprites, eyeWindow, eyeEffects };
-  }
-
-  function draw(parent, fc, frame) {
-    if (mounted !== parent) mount(parent);
-    const p = poseOf(frame, outfit, fc);
-    const dt = lastT === null ? 1 / 60 : clamp((Number(frame.t) || 0) - lastT, 0, .05);
-    lastT = Number(frame.t) || 0;
-    const k = 1 - Math.exp(-dt * 10);
-    hair += (p.hair - hair) * k;
-    const shares = GROUP[p.mode] || [0, 0];
-    groupTiltShare += (shares[0] - groupTiltShare) * k;
-    groupLeanShare += (shares[1] - groupLeanShare) * k;
-    runShare += ((p.mode === 'run' ? 1 : 0) - runShare) * k;
-    facing = Math.sign(frame.facing || 1);
-    p.headAngle += (Number(frame.tilt) || 0) * (1 - groupTiltShare) + (Number(frame.lean) || 0) * facing * (1 - groupLeanShare);
-    headTurn += (p.headAngle - headTurn) * k;
-    p.headAngle = headTurn;
-    ornament += (p.ornament - ornament) * k;
-    const show = (id, visible) => nodes.parts[id].setAttribute('opacity', visible ? '1' : '0');
-    const rotations = {};
-    const rotate = (id, angle, x, y) => { rotations[id] = [angle, x, y]; const transform = `rotate(${angle} ${x} ${y})`; nodes.parts[id].setAttribute('transform', transform); nodes.shoulders[id]?.setAttribute('transform', transform); };
-    const [cx, cy] = shapeCompensation(parent.getAttribute('transform'), frame.facing ?? 1);
-    const pivotY = p.mode === 'drag' ? 36 : 256;
-    shape = { x: cx, y: cy, pivot: pivotY };
-    nodes.root.setAttribute('transform', `translate(128 ${pivotY}) scale(${cx} ${cy}) translate(-128 ${-pivotY})`);
-    nodes.root.setAttribute('data-outfit', outfit);
-    nodes.root.setAttribute('data-mode', p.mode);
-    nodes.root.setAttribute('data-expression', p.face);
-    nodes.root.setAttribute('data-eye', p.eye);
-    nodes.root.setAttribute('data-mouth', p.mouth);
-    nodes.root.setAttribute('data-stars', String(appearance.stars));
-    nodes.upper.setAttribute('transform', `translate(0 ${p.bodyY}) rotate(${p.upperAngle} 128 190)`);
-    nodes.head.setAttribute('transform', `translate(${p.headX} ${p.headY - p.bodyY}) rotate(${p.headAngle} ${HEAD_PIVOT.join(' ')})`);
-    nodes.back.setAttribute('transform', nodes.head.getAttribute('transform'));
-    nodes.torso.setAttribute('transform', 'translate(0 0)');
-    rotate('leftArm', p.leftArm, ...model.parts.leftArm.pivot);
-    rotate('rightArm', p.rightArm, ...model.parts.rightArm.pivot);
-    const legPoses = {};
-    for (const [id, angle, lift] of [['leftLeg', p.leftLeg, p.leftFootY], ['rightLeg', p.rightLeg, p.rightFootY]]) {
-      const part = model.parts[id], leg = legTransform(part, angle, lift, ['walk', 'run', 'dance'].includes(p.mode));
-      legPoses[id] = leg;
-      rotate(id, angle, ...part.pivot);
-      nodes.parts[id].setAttribute('transform', `translate(0 ${leg.y}) rotate(${angle} ${part.pivot.join(' ')})`);
-      nodes.feet[id].setAttribute('transform', `rotate(${leg.bootAngle} ${part.ankle.join(' ')})`);
-    }
-    rotate('flowerLeft', ornament * .22, 75, 39);
-    rotate('flowerRight', -ornament * .22, 181, 39);
-    show('flowerLeft', outfit === 'sunflowers');
-    show('flowerRight', outfit === 'sunflowers');
-    show('hat', outfit === 'sunhat');
-    const sitIn = clamp((p.seated - .4) / .2, 0, 1);
-    nodes.parts.seatedBody.setAttribute('opacity', String(sitIn));
-    for (const id of ['body', 'leftLeg', 'rightLeg']) nodes.parts[id].setAttribute('opacity', String(1 - sitIn));
-    show('stars', appearance.stars);
-    nodes.parts.stars.setAttribute('opacity', appearance.stars ? String(p.sparkleAlpha) : '0');
-    const portrait = nodes.portraits.update(outfit, p, facing);
-    const eyeScale = portrait.eyeScale;
-    nodes.eyeSprites.setAttribute('transform', `translate(${portrait.eye.join(' ')}) scale(${eyeScale}) translate(-153 -92)`);
-    nodes.eyeClip.setAttribute('clip-path', portrait.clip);
-    nodes.eyeWindow.setAttribute('clip-path', portrait.clip);
-    nodes.eyeEffects.setAttribute('transform', `translate(${portrait.eye.join(' ')}) scale(${eyeScale * .8}) translate(-163 -90)`);
-    for (const id of ['open', 'closed', 'half', 'wide']) {
-      const n = nodes.parts[`eye-${id}`]; show(`eye-${id}`, p.eye === id);
-      n.setAttribute('transform', `translate(${p.eyeX} ${p.eyeY})`);
-    }
-    nodes.mouth.setAttribute('transform', `translate(${portrait.mouth.join(' ')})`);
-    for (const [id, n] of Object.entries(nodes.mouths)) n.setAttribute('opacity', p.mouth === id ? '1' : '0');
-    nodes.fx.pout.setAttribute('transform', `translate(${portrait.mouth.join(' ')}) scale(.7) translate(-128 -111)`);
-    nodes.fx['worried-mouth'].setAttribute('transform', `translate(${portrait.mouth.join(' ')})`);
-    for (const [id, n] of Object.entries(nodes.fx)) {
-      const value = ['squeezed', 'heart', 'spiral', 'sleep'].includes(id) ? p.eye === id
-        : id === 'pout' ? p.mouth === 'pout' : id === 'worried-mouth' ? p.mouth === 'worried' : id === 'brow' ? true : id === 'blush' ? p.blush : p[id];
-      n.setAttribute('opacity', String(value === true ? 1 : value || 0));
-    }
-    nodes.fx.brow.setAttribute('d', p.brow === 'angry' ? 'M150 77Q163 72 177 69' : p.brow === 'sad' ? 'M150 69Q163 70 177 77' : p.brow === 'raised' ? 'M150 71Q163 64 177 72' : 'M150 74Q163 70 177 74');
-    nodes.fx.spiral.setAttribute('transform', `rotate(${(frame.t || 0) * 90} 163 90)`);
-    nodes.fx.squeezed.setAttribute('transform', `translate(${Math.sin((frame.t || 0) * 22) * .5} 0)`);
-    nodes.fx.sweat.setAttribute('transform', `translate(0 ${Math.sin((frame.t || 0) * 7) * 1.5})`);
-    for (const star of nodes.fx.orbit.children) {
-      const a = (frame.t || 0) * 3.2 + Number(star.getAttribute('data-orbit')) * Math.PI * 2 / 3;
-      star.setAttribute('transform', `translate(${128 + 43 * Math.cos(a)} ${8 + 7 * Math.sin(a)})`);
-    }
-
-    const turn = ([x, y], angle, cx, cy) => { const r = angle * Math.PI / 180; return [cx + (x - cx) * Math.cos(r) - (y - cy) * Math.sin(r), cy + (x - cx) * Math.sin(r) + (y - cy) * Math.cos(r)]; };
-    const upperPoint = point => { const [x, y] = turn(point, p.upperAngle, 128, 190); return [x, y + p.bodyY]; };
-    const headPoint = point => { const [x, y] = turn(point, p.headAngle, ...HEAD_PIVOT); return upperPoint([x + p.headX, y + p.headY - p.bodyY]); };
-    const points = [];
-    for (const [id, part] of Object.entries(model.parts)) {
-      if (nodes.parts[id].getAttribute('opacity') === '0') continue;
-      const [x, y, w, h] = part.extent || part.box;
-      for (let point of [[x, y], [x + w, y], [x, y + h], [x + w, y + h]]) {
-        if (rotations[id]) point = turn(point, ...rotations[id]);
-        if (legPoses[id]) point[1] += legPoses[id].y;
-        if (part.group === 'head' || part.group === 'back') point = headPoint(point);
-        else if (part.group !== 'legs') point = upperPoint(point);
-        points.push(project(...point));
+export async function createXiaoxiaoqingFigure(base, opts) {
+  const {model,loadImage,asset}=opts;
+  const createRig=opts.kit?.createRig ?? (await import('../kit/rig.js')).createRig;
+  const sheets=await Promise.all(model.atlases.map(async a=>{const url=asset(a.file),image=await loadImage(url);return{url:String(url),image,width:image.naturalWidth||image.width,height:image.naturalHeight||image.height}}));
+  const uid=`xiaoxiaoqing-${++serial}`, view=[-55,-40,310,290];
+  let appearance=appearanceOf(opts.scheme),parent=null,nodes={},rig=null,canvas=null,lastT=null,headAngle=0,groupTilt=0,groupLean=0,runShare=0,facing=1;
+  let extent=model.bounds,anchors=null,frame=null,hits=[[128,60,64],[128,164,38],[130,228,25]];
+  const world=p=>masterPoint(model,p), neck=world(model.neck),waist=world(model.waist);
+  function mount(g) {
+    const doc=g.ownerDocument;
+    const el=(tag,attrs={},p=g)=>{const n=doc.createElementNS(SVG,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,String(v));p.appendChild(n);return n};
+    const root=el('g',{'data-figure':'xiaoxiaoqing','data-renderer':'registered-master-rig'}),defs=el('defs',{},root);
+    const fo=el('foreignObject',{x:view[0],y:view[1],width:view[2]-view[0],height:view[3]-view[1]},root);
+    canvas=doc.createElementNS('http://www.w3.org/1999/xhtml','canvas');canvas.width=360;canvas.height=330;canvas.style.cssText='width:100%;height:100%;display:block';fo.appendChild(canvas);
+    const deformers={upper:{kind:'rot',pivot:waist},head:{kind:'rot',pivot:neck,parent:'upper'},main:{kind:'warp',rect:view,parent:'upper'}};
+    for(const [id,part]of Object.entries(model.parts))if(id!=='main')deformers[id]={kind:'warp',rect:[part.box[0],part.box[1],part.box[0]+part.box[2],part.box[1]+part.box[3]],...(id.endsWith('Arm')?{parent:'upper'}:{})};
+    rig=createRig(canvas,{view,deformers,parts:Object.entries(model.parts).map(([id,p])=>({id,tex:id,box:p.box,grid:p.grid,parent:p.parent,z:p.z}))});
+    for(const [id,part]of Object.entries(model.parts)) {
+      const [x,y,w,h]=part.source,cv=doc.createElement('canvas');cv.width=w;cv.height=h;
+      const c=cv.getContext('2d');c.translate(-x,-y);
+      if(id!=='main'){c.clip(new Path2D(part.path));c.drawImage(sheets[0].image,0,0)}
+      else {
+        c.drawImage(sheets[4].image,0,0);c.globalCompositeOperation='destination-out';
+        for(const [key,p]of Object.entries(model.parts))if(key.endsWith('Leg'))c.fill(new Path2D(p.path));
       }
-      if (part.ankle) {
-        const leg = legPoses[id];
-        for (let point of [[x, part.ankle[1]], [x + w, part.ankle[1]], [x, y + h], [x + w, y + h]]) {
-          point = turn(point, leg.bootAngle, ...part.ankle);
-          point = turn(point, leg.angle, ...part.pivot);
-          point[1] += leg.y;
-          points.push(project(...point));
-        }
-      }
+      rig.upload(id,cv);
     }
-    const [hx0, hy0, hx1, hy1] = nodes.portraits.bounds(outfit);
-    for (const point of [[hx0, hy0], [hx1, hy0], [hx0, hy1], [hx1, hy1]]) points.push(project(...headPoint(point)));
-    if (p.sweat || p.anger || p.bang || p.question || p.think || p.listen || p.orbit) for (const point of [[78, -5], [230, -5], [78, 118], [230, 118]]) points.push(project(...headPoint(point)));
-    const xs = points.map(v => v[0]), ys = points.map(v => v[1]);
-    extent = [Math.min(...xs) - 5, Math.min(...ys) - 5, Math.max(...xs) + 5, Math.max(...ys) + 5];
-    const anchor = (x, y) => project(...headPoint([x, y]));
-    const [ex, ey] = portrait.eye;
-    anchors = { gaze: anchor(ex, ey), tear: anchor(ex - 8, ey + 11), tears: [anchor(ex - 8, ey + 11), anchor(ex + 10, ey + 11)], z: anchor(190, 12), hearts: [extent[0] + 20, extent[2] - 20, extent[1] + 24], bubble: [(extent[0] + extent[2]) / 2, extent[1] - 8] };
-    hits = [[...headPoint([128, 67]), 62], [...upperPoint([128, 165]), 39], [128 + p.seated * 38, 227 + p.seated * 15, 25]];
+    const upper=el('g',{'data-group':'upper-features'},root),head=el('g',{'data-group':'head-features'},upper);
+    const native=el('g',{transform:`translate(${model.origin.join(' ')}) scale(${model.scale})`},head);
+    const clip=el('clipPath',{id:`${uid}-eye`,clipPathUnits:'userSpaceOnUse'},defs);el('path',{d:model.face.eye},clip);
+    const eye=el('image',{href:sheets[1].url,width:sheets[1].width,height:sheets[1].height,'clip-path':`url(#${uid}-eye)`,'data-feature':'original-eye'},native);
+    const half=el('clipPath',{id:`${uid}-half`,clipPathUnits:'userSpaceOnUse'},defs);el('path',{d:'M700 380Q758 370 830 386V442H700Z'},half);
+    const eyeHalf=el('g',{'clip-path':`url(#${uid}-half)`},native);el('image',{href:sheets[1].url,width:sheets[1].width,height:sheets[1].height,'clip-path':`url(#${uid}-eye)`},eyeHalf);
+    const browClip=el('clipPath',{id:`${uid}-brow`,clipPathUnits:'userSpaceOnUse'},defs);el('path',{d:model.face.brow},browClip);
+    const brow=el('image',{href:sheets[1].url,width:sheets[1].width,height:sheets[1].height,'clip-path':`url(#${uid}-brow)`,'data-feature':'original-brow'},native);
+    const lids={};
+    const make=(id,d,attrs={})=>lids[id]=el('path',{'data-eye-shape':id,d,fill:'none',stroke:'#775860','stroke-width':3,'stroke-linecap':'round','stroke-linejoin':'round',...attrs},native);
+    make('closed','M718 389Q755 409 797 384M790 388L802 384');
+    make('sleep','M718 390Q755 410 796 389');
+    make('squeezed','M780 367L742 389L780 410');
+    make('half','M716 381Q756 374 800 386');
+    make('heart','M757 376C735 351 708 382 757 420C806 382 779 351 757 376Z',{fill:'#d792a7',stroke:'#ac6f84','stroke-width':2});
+    make('spiral','M756 387c-6-10-18 1-9 10s30-3 20-19-43-13-43 7 42 38 57 11',{'stroke-width':4});
+    const mouths={},mouth=el('g',{'data-mouth-layer':'registered',transform:`translate(${world(model.face.mouth).join(' ')})`},head);
+    const mk=(id,tag,attrs)=>mouths[id]=el(tag,{'data-mouth':id,'stroke-linecap':'round','stroke-linejoin':'round',stroke:'#805e67','stroke-width':.45,...attrs},mouth);
+    mk('neutral','path',{d:'M-3.9 0Q-2 .9 0 0Q2 .9 3.9 0',fill:'none'});
+    mk('happy','path',{d:'M-3.7-.2Q0 1 3.7-.2Q2.7 3.8 0 3.6Q-2.7 3.8-3.7-.2Z',fill:'#efb5b2'});
+    mk('talk','ellipse',{cx:0,cy:1.1,rx:1.65,ry:2.3,fill:'#e9aaa9'});
+    mk('worried','path',{d:'M-3 .8Q0-1.2 3 .8',fill:'none'});
+    mk('pout','path',{d:'M-2 0q5-2 4 .8q-1 .8-3 .8q4-.3 3 1.6q-1 1-4 0',fill:'none'});
+    const props={};
+    for(const[id,part]of Object.entries(model.accessories)) {
+      const sheet=sheets[part.atlas],[x,y,w,h]=part.box,[sx,sy,sw,sh]=part.source;
+      const clip=el('clipPath',{id:`${uid}-${id}`,clipPathUnits:'userSpaceOnUse'},defs);
+      el(part.path?'path':'rect',part.path?{d:part.path}:{x:sx,y:sy,width:sw,height:sh},clip);
+      const group=el('g',{'data-part':id},head);const vp=el('svg',{x,y,width:w,height:h,viewBox:part.source.join(' '),preserveAspectRatio:'xMidYMid meet',overflow:'hidden'},group);
+      el('image',{href:sheet.url,width:sheet.width,height:sheet.height,'clip-path':`url(#${uid}-${id})`},vp);props[id]=group;
+    }
+    const fx={},eg=el('g',{'data-group':'eye-effects',transform:`translate(${world(model.face.gaze).join(' ')}) scale(.65) translate(-163 -90)`},head);
+    const effect=(id,tag,attrs,container=head)=>fx[id]=el(tag,{'data-fx':id,opacity:0,...attrs},container);
+    effect('teary','path',{d:'M148 97Q163 106 177 97Q168 113 148 97Z',fill:'#c3dced'},eg);
+    effect('streams','path',{d:'M150 97q4 12 0 21M175 97q-4 12 0 21',fill:'none',stroke:'#9bcbd8','stroke-width':3},eg);
+    effect('sparkle','path',{d:'M163 80l2 7l7 3l-7 2l-2 7l-2-7l-7-2l7-3Z',fill:'#ffe6a3'},eg);
+    effect('blush','path',{d:'M144 88h7M174 88h7',fill:'none',stroke:'#e3a4ac','stroke-width':3},eg);
+    effect('sweat','path',{d:'M193 74q-6 9-3 12q4 4 7-1q1-3-4-11Z',fill:'#9ccddb'});
+    effect('anger','path',{d:'M190 40q7 0 7-7M202 33q0 7 7 7M209 45q-7 0-7 7M197 52q0-7-7-7',fill:'none',stroke:'#c67278','stroke-width':1.5});
+    effect('bang','path',{d:'M206 28v13M206 46v1',fill:'none',stroke:'#d6b55f','stroke-width':2.5});
+    effect('question','path',{d:'M197 31q0-10 8-8q8 3 0 10v4M205 42v1',fill:'none',stroke:'#d6b55f','stroke-width':2.2});
+    const think=effect('think','g',{});for(let i=0;i<3;i++)el('circle',{cx:188+i*7,cy:34-i*7,r:1.7+i,fill:'#ded5e5'},think);
+    effect('listen','path',{d:'M191 61q7 8 0 15M197 58q11 11 0 22',fill:'none',stroke:'#d6b55f','stroke-width':1.6});
+    const orbit=effect('orbit','g',{});for(let i=0;i<3;i++)el('path',{d:'M0-3l1 2l2 1l-2 1l-1 2l-1-2l-2-1l2-1Z',fill:'#e8ca7e','data-orbit':i},orbit);
+    nodes={root,upper,head,native,eye,eyeHalf,brow,lids,mouth,mouths,props,fx};parent=g;
   }
-
-  return {
-    draw,
-    setScheme(id) { appearance = appearanceOf(id); outfit = appearance.headwear; },
-    get scheme() { return schemeOf(appearance); },
-    colors: { z: '#bda768' },
-    gestures: ['nod', 'shake', 'wave', 'bow'],
-    groupTilt(_mode, tilt, lean) { return tilt * groupTiltShare + lean * groupLeanShare + runShare * 14 * facing; },
-    // Native windows crop to extent; include the same compensation used to draw the body.
-    get extent() { return extent; },
-    get hits() { return hits.map(([x, y, r]) => [...project(x, y), r * Math.max(shape.x, shape.y)]); },
-    get anchors() { return anchors || { gaze: project(153, 92), tear: project(145, 103), tears: [project(145, 103), project(163, 103)], z: project(190, 12), hearts: [project(80, 26)[0], project(184, 26)[0], project(80, 26)[1]], bubble: project(128, -7) }; },
-    reset() { lastT = null; hair = 0; ornament = 0; shape = { x: 1, y: 1, pivot: 256 }; extent = [30, -18, 226, 260]; anchors = null; hits = [[128, 67, 62], [128, 165, 39], [128, 227, 25]]; groupTiltShare = groupLeanShare = runShare = headTurn = 0; },
-    dispose() { nodes.root?.remove(); mounted = null; nodes = {}; lastT = null; },
-  };
+  function draw(g,fc,raw) {
+    if(parent!==g)mount(g);
+    const p=poseOf(raw,appearance.headwear,fc),dt=lastT===null?1/60:clamp((Number(raw.t)||0)-lastT,0,.05);lastT=Number(raw.t)||0;
+    const k=1-Math.exp(-dt*10),shares=GROUP[p.mode]||[0,0];groupTilt+=(shares[0]-groupTilt)*k;groupLean+=(shares[1]-groupLean)*k;runShare+=((p.mode==='run'?1:0)-runShare)*k;facing=Math.sign(raw.facing||1);
+    p.headAngle+=(Number(raw.tilt)||0)*(1-groupTilt)+(Number(raw.lean)||0)*facing*(1-groupLean);headAngle+=(p.headAngle-headAngle)*k;p.headAngle=headAngle;
+    frame=frameGeometry(model,p);
+    const ctm=g.getScreenCTM?.(), scale=opts.renderScale??Math.max(.75,Math.min(3,(ctm?Math.hypot(ctm.c,ctm.d):1)*(g.ownerDocument.defaultView?.devicePixelRatio||1)));
+    const width=Math.round((view[2]-view[0])*scale),height=Math.round((view[3]-view[1])*scale);
+    if(Math.abs(canvas.width-width)>canvas.width*.08){canvas.width=width;canvas.height=height}
+    rig.render(frame.states);
+    const [cx,cy]=shapeCompensation(g.getAttribute('transform'),raw.facing??1),py=p.mode==='drag'?36:256;
+    nodes.root.setAttribute('transform',`translate(128 ${py}) scale(${cx} ${cy}) translate(-128 ${-py})`);
+    Object.entries({outfit:appearance.headwear,stars:String(appearance.stars),mode:p.mode,expression:p.face,eye:p.eye,mouth:p.mouth,facing}).forEach(([key,value])=>nodes.root.setAttribute('data-'+key,value));
+    nodes.upper.setAttribute('transform',`translate(0 ${p.bodyY}) rotate(${p.upperAngle} ${waist.join(' ')})`);
+    nodes.head.setAttribute('transform',`translate(${p.headX} ${p.headY-p.bodyY}) rotate(${p.headAngle} ${neck.join(' ')})`);
+    nodes.eye.setAttribute('opacity',['open','wide'].includes(p.eye)?'1':'0');nodes.eyeHalf.setAttribute('opacity',p.eye==='half'?'1':'0');
+    for(const[id,n]of Object.entries(nodes.lids))n.setAttribute('opacity',p.eye===id?'1':'0');
+    nodes.brow.setAttribute('transform',p.brow==='sad'?'rotate(9 748 285)':p.brow==='angry'?'rotate(-13 748 285)':p.brow==='raised'?'translate(0 -9)':'translate(0 0)');
+    for(const[id,n]of Object.entries(nodes.mouths))n.setAttribute('opacity',p.mouth===id?'1':'0');
+    for(const[id,n]of Object.entries(nodes.fx))n.setAttribute('opacity',String(p[id]===true?1:p[id]||0));
+    for(const star of nodes.fx.orbit.children){const a=(raw.t||0)*3.2+Number(star.getAttribute('data-orbit'))*Math.PI*2/3;star.setAttribute('transform',`translate(${128+35*Math.cos(a)} ${8+5*Math.sin(a)})`)}
+    for(const[id,n]of Object.entries(nodes.props)){const show=id==='hat'?appearance.headwear==='sunhat':id==='stars'?appearance.stars:appearance.headwear==='sunflowers';n.setAttribute('opacity',show?(id==='stars'?String(p.sparkleAlpha):'1'):'0')}
+    const points=[];
+    for(const[id,part]of Object.entries(model.parts)){const[x,y,w,h]=part.box;for(let j=0;j<=part.grid[1];j++)for(let i=0;i<=part.grid[0];i++)points.push(frame.point(id,[x+w*i/part.grid[0],y+h*j/part.grid[1]]))}
+    for(const[id,part]of Object.entries(model.accessories)){if(nodes.props[id].getAttribute('opacity')==='0')continue;const[x,y,w,h]=part.box;for(const pt of [[x,y],[x+w,y],[x,y+h],[x+w,y+h]])points.push(frame.point('head',pt))}
+    if(p.sweat||p.anger||p.bang||p.question||p.think||p.listen||p.orbit)for(const pt of [[80,-5],[220,-5],[80,115],[220,115]])points.push(frame.point('head',pt));
+    const project=([x,y])=>[128+(x-128)*cx,py+(y-py)*cy];const projected=points.map(project),xs=projected.map(p=>p[0]),ys=projected.map(p=>p[1]);extent=[Math.min(...xs)-3,Math.min(...ys)-3,Math.max(...xs)+3,Math.max(...ys)+3];
+    hits=[[...project(frame.point('head',world([590,300]))),64*Math.max(cx,cy)],[...project(frame.point('main',[128,164])),38*Math.max(cx,cy)],[...project([130+p.seated*30,228+p.seated*15]),25*Math.max(cx,cy)]];
+    const at=point=>project(frame.point('head',world(point))),eye=at(model.face.gaze);anchors={gaze:eye,tear:at([726,440]),tears:[at([726,440]),at([792,440])],z:at([850,95]),hearts:[extent[0]+20,extent[2]-20,extent[1]+20],bubble:[(extent[0]+extent[2])/2,extent[1]-8]};
+  }
+  return {draw,setScheme(id){appearance=appearanceOf(id)},get scheme(){return schemeOf(appearance)},colors:{z:'#bda768'},gestures:['nod','shake','wave','bow'],groupTilt(_m,t,l){return t*groupTilt+l*groupLean+runShare*14*facing},get extent(){return extent},get anchors(){return anchors||{gaze:world(model.face.gaze),tear:[153,92],tears:[[145,103],[163,103]],z:[190,12],hearts:[80,184,26],bubble:[128,-7]}},get hits(){return hits},reset(){lastT=null;headAngle=groupTilt=groupLean=runShare=0;anchors=null},dispose(){rig?.dispose();nodes.root?.remove();parent=null;rig=null;nodes={}}};
 }
-
-export async function createXiaoxiaoqingBody(base, opts) {
-  return opts.kit.createBody(opts.host, {
-    figure: await createXiaoxiaoqingFigure(base, opts),
-    words: { pitiful: { expression: { like: 'neutral', seconds: 2.4 } } },
-  });
-}
+export async function createXiaoxiaoqingBody(base,opts){return opts.kit.createBody(opts.host,{figure:await createXiaoxiaoqingFigure(base,opts),words:{pitiful:{expression:{like:'neutral',seconds:2.4}}}})}
