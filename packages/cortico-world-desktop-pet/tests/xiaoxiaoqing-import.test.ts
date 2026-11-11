@@ -26,8 +26,8 @@ it('imports the complete layered figure on an API 2 client with the original bui
     expect(packs().map(p => [p.id, p.builtin])).toEqual([['coo', true], ['whale', true], ['xiaoxiaoqing', false]]);
     const installed = packs().find(p => p.id === 'xiaoxiaoqing')!;
     expect(installed.manifest.axes.map(a => a.options.length)).toEqual([1, 3, 2]);
-    expect(readFileSync(join(installed.dir, 'body-atlas.png'))).toEqual(readFileSync(join(source, 'body-atlas.png')));
-    expect(readFileSync(join(installed.dir, 'head-atlas.png'))).toEqual(readFileSync(join(source, 'head-atlas.png')));
+    expect(readFileSync(join(installed.dir, 'body-atlas.png')).equals(readFileSync(join(source, 'body-atlas.png')))).toBe(true);
+    expect(readFileSync(join(installed.dir, 'head-atlas.png')).equals(readFileSync(join(source, 'head-atlas.png')))).toBe(true);
     const manifest = JSON.parse(readFileSync(join(installed.dir, 'figure.json'), 'utf8'));
     writeFileSync(join(installed.dir, 'figure.json'), JSON.stringify({ ...manifest, version: '1.0.0' }));
     const update = await importer.stage(parsed, false);
@@ -38,8 +38,8 @@ it('imports the complete layered figure on an API 2 client with the original bui
     expect(await importer.install(update.token, ['xiaoxiaoqing'], ['xiaoxiaoqing'])).toEqual({ installed: ['xiaoxiaoqing'] });
     expect(packs().filter(p => p.id === 'xiaoxiaoqing')).toHaveLength(1);
     expect(packs().find(p => p.id === 'xiaoxiaoqing')!.manifest.version).toBe(manifest.version);
-    for (const file of ['master-clean.png', 'master-reference.png', 'geometry.js']) expect(readFileSync(join(installed.dir, file))).toEqual(readFileSync(join(source, file)));
-    expect(readFileSync(join(installed.dir, 'seated.png'))).toEqual(readFileSync(join(source, 'seated.png')));
+    for (const file of ['master-clean.png', 'master-reference.png', 'far-arm.png', 'sunhat-left-bow.png', 'geometry.js']) expect(readFileSync(join(installed.dir, file)).equals(readFileSync(join(source, file))), file).toBe(true);
+    expect(readFileSync(join(installed.dir, 'seated.png')).equals(readFileSync(join(source, 'seated.png')))).toBe(true);
     expect(packs().find(p => p.id === 'xiaoxiaoqing')!.manifest.vocab.some(v => v.id === 'pitiful')).toBe(true);
   } finally {
     await importer.cancel();

@@ -61,6 +61,17 @@ it.runIf(chrome && existsSync(chrome))('matches its master in both directions an
      return result;
    })()`);
    expect(sleeve.every(c=>c[3]>240&&c[0]>170&&c[1]>160&&c[2]>160)).toBe(true);
+   const nearJoint=await evaluate(`(async()=>{
+     const {frameGeometry,masterPoint}=await import('/xiaoxiaoqing/geometry.js');const {poseOf}=await import('/xiaoxiaoqing/figure.js');
+     const result=[],model=subject.opts.model;
+     for(const t of [0,.15,.35,.6]){
+       const raw={mode:'drag',face:'dragged',t};subject.opts.renderScale=3;render(raw);const frame=frameGeometry(model,poseOf(raw));
+       const c=document.createElement('canvas');c.width=1095;c.height=990;const ctx=c.getContext('2d');ctx.drawImage(document.querySelector('[data-figure] canvas'),0,0);
+       for(const source of [[555,625],[550,650],[520,710],[482,790],[451,865]]){const p=frame.point('leftArm',masterPoint(model,source));result.push(ctx.getImageData(Math.round((p[0]+55)*3),Math.round((p[1]+40)*3),1,1).data[3])}
+     }
+     return result;
+   })()`);
+   expect(nearJoint.every(a=>a>240)).toBe(true);
    await evaluate(`subject.opts.renderScale=3;render({facing:${facing}})`);const restored=await capture();
    const restoredDiff=await evaluate(`diff(${JSON.stringify(baseline)},${JSON.stringify(restored)},${facing})`);expect(restoredDiff.all).toBeLessThan(.05);console.info('master comparison',JSON.stringify({facing,reference:diff,restored:restoredDiff}));
   }

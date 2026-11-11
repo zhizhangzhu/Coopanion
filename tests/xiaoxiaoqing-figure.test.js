@@ -47,7 +47,8 @@ describe('registered Xiaoxiaoqing master',()=>{
           expect(area).toBeCloseTo(1,7);
         }
       }
-      if(part.frontFrom!==undefined){expect(part.frontFrom).toBeGreaterThan(0);expect(part.frontFrom).toBeLessThan(.35);}
+      expect(part.frontFrom).toBeUndefined();
+      expect(model.parts.bodyCover.z).toBeGreaterThan(part.z);
       expect(part.z).toBeGreaterThan(model.parts.main.z);
     }
     expect(model.parts.rightArm.box[3]).toBeGreaterThan(model.parts.leftArm.box[3]*.8);
@@ -95,6 +96,7 @@ describe('registered Xiaoxiaoqing master',()=>{
     }
     expect(p.bodyY).toBeGreaterThan(45);
     expect(frame.legPoses.leftLeg.a).not.toBe(frame.legPoses.rightLeg.a);
+    for(const id of ['leftLeg','rightLeg'])expect(Math.max(...model.parts[id].sole.map(point=>frame.point(id,point)[1]))).toBeCloseTo(256,8);
     expect(p.upperAngle).toBeLessThan(0);
   });
   it('keeps all expression semantics and gesture targets distinct',()=>{

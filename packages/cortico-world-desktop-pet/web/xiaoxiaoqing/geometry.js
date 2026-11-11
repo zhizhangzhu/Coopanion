@@ -23,7 +23,8 @@ export function frameGeometry(model, pose) {
     const q=head([x,y]), w=1-smooth(...model.headBand,y);
     let p=[x+(q[0]-x)*w,y+(q[1]-y)*w];
     const skirt=smooth(...model.skirtBand,y)*pose.seated;
-    p=[waist[0]+(p[0]-waist[0])*(1+skirt*.24),p[1]+skirt*8];
+    const drape=10-4*clamp(Math.abs(p[0]-waist[0])/35,0,1);
+    p=[waist[0]+(p[0]-waist[0])*(1+skirt*.28),p[1]+skirt*drape];
     return [p[0]-x,p[1]-y];
   };
   const states={ upper:{a:pose.upperAngle,ty:pose.bodyY}, head:{a:pose.headAngle,tx:pose.headX,ty:pose.headY-pose.bodyY}, main:{fn:main} };
@@ -44,7 +45,8 @@ export function frameGeometry(model, pose) {
     };
     const [x,y,w,h]=part.box;
     const bottom=Math.max(...[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(p=>point(p)[1]));
-    const dy=(stepping ? 256-bottom+lift : 0)*(1-sit)+(256-bottom)*sit;
+    const sole=Math.max(...part.sole.map(p=>point(p)[1]));
+    const dy=(stepping ? 256-bottom+lift : 0)*(1-sit)+(256-sole)*sit;
     const fn=(u,v,x,y)=>{const q=point([x,y]);return[q[0]+25*sit-x,q[1]+dy-y]};
     states[id]={fn};legPoses[id]={a,dy};
   }

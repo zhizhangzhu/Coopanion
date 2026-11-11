@@ -102,7 +102,7 @@ export function poseOf(frame, outfit = 'sunflowers', fc = {}) {
   rightArm += (-100 - 13 * Math.sin(t * 15) - rightArm) * wave;
   leftArm += (-10 - leftArm) * shiver + shiver * 1.4 * Math.sin(t * 47) + flap * 9 * Math.sin(t * 24);
   rightArm += (8 - rightArm) * shiver - shiver * 1.2 * Math.sin(t * 43 + 1) - flap * 9 * Math.sin(t * 21);
-  const bodyY = seated * 52 + clamp((frame.low || 0) - sitting * 29, 0, 4);
+  const bodyY = seated * 50 + clamp((frame.low || 0) - sitting * 29, 0, 4);
   return {
     ...face, outfit: outfitOf(outfit), mode, seated,
     headAngle, headX: clamp(Number(frame.look?.[0]) || 0, -8, 8) * .17 + shake * 4,
@@ -111,7 +111,7 @@ export function poseOf(frame, outfit = 'sunflowers', fc = {}) {
     rightLeg: stepping ? gait[1] : held ? 10 * Math.sin(t * 11 + 2.2) : airborne ? 4 : 0,
     leftFootY: stepping ? -lift[0] : 0,
     rightFootY: stepping ? -lift[1] : 0,
-    bodyY, upperAngle: bow * 18 - seated * 3 + (held ? swing * .07 : 0),
+    bodyY, upperAngle: bow * 18 - seated * 5 + (held ? swing * .07 : 0),
     hair: clamp(swing * .35 + (Number(frame.tilt) || 0) * -.18 + stride * 2 + flap * 4 * Math.sin(t * 19) + (['happy', 'love', 'excited'].includes(face.face) ? 1.5 * Math.sin(t * 8) : 0), -12, 12),
     ornament: Math.sin(t * 2.2) * .65 + swing * .25 + stride * 2 + flap * 7 * Math.sin(t * 17) + (held ? Math.sin(t * 13) * 4 : 0),
     sparkleAlpha: .78 + .22 * Math.sin(t * 2.4),
@@ -149,10 +149,7 @@ export async function createXiaoxiaoqingFigure(base, opts) {
     canvas=doc.createElementNS('http://www.w3.org/1999/xhtml','canvas');canvas.width=360;canvas.height=330;canvas.style.cssText='width:100%;height:100%;display:block';fo.appendChild(canvas);
     const deformers={upper:{kind:'rot',pivot:waist},head:{kind:'rot',pivot:neck,parent:'upper'},main:{kind:'warp',rect:view,parent:'upper'}};
     for(const [id,part]of Object.entries(model.parts))if(id!=='main')deformers[id]={kind:'warp',rect:[part.box[0],part.box[1],part.box[0]+part.box[2],part.box[1]+part.box[3]],...(id.endsWith('Arm')?{parent:'upper'}:{})};
-    const parts=Object.entries(model.parts).flatMap(([id,p])=>[
-      ...(p.frontFrom===undefined?[]:[{id:id+'Root',tex:id+'Root',box:p.box,grid:p.grid,parent:p.parent,z:2}]),
-      {id,tex:id,box:p.box,grid:p.grid,parent:p.parent,z:p.z},
-    ]);
+    const parts=Object.entries(model.parts).map(([id,p])=>({id,tex:id,box:p.box,grid:p.grid,parent:p.parent,z:p.z}));
     rig=createRig(canvas,{view,deformers,parts});
     for(const [id,part]of Object.entries(model.parts)) {
       const [x,y,w,h]=part.source,cv=doc.createElement('canvas');cv.width=w;cv.height=h;
@@ -160,11 +157,6 @@ export async function createXiaoxiaoqingFigure(base, opts) {
       if(id!=='main'){
         if(part.path)c.clip(new Path2D(part.path));
         c.drawImage(sheets[part.atlas??0].image,0,0);
-        if(part.frontFrom!==undefined){
-          const back=doc.createElement('canvas');back.width=w;back.height=h;
-          back.getContext('2d').drawImage(cv,0,0);rig.upload(id+'Root',back);
-          c.globalCompositeOperation='destination-out';c.fillRect(x,y,w,h*part.frontFrom);
-        }
       }
       else {
         c.drawImage(sheets[4].image,0,0);c.globalCompositeOperation='destination-out';

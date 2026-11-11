@@ -17,7 +17,8 @@
     "master-reference.png": "e42df43dca5cb754ff2f79a50831ea99534ec1c34b6f0045b6d93648f2c65938",
     "master-clean.png": "b33ded0a63f48fa336d8f2a566f17b5564ff45c4f7617143f6ba5154776afbc8",
     "master-underlay.png": "680c9652341662ce84a8d1184557d4de46dd3dc24c64d732a3761e477a76ec20",
-    "far-arm.png": "9b85a8ea64cb1dba71fa28357b48068b73dc3db2a337a6adef06529ab826e3eb"
+    "far-arm.png": "9b85a8ea64cb1dba71fa28357b48068b73dc3db2a337a6adef06529ab826e3eb",
+    "sunhat-left-bow.png": "e2342e19d6f38382439273c0b28e8c5b6ada5c2d0c995062ae89dd254deb8e92"
   },
   "layer_layout": "model.json",
   "original_figures_modified": false,
@@ -83,7 +84,7 @@
     "master-reference.png": "One continuous 20–25 degree facing-right chibi master, same silver hair, one grey-lilac eye, centered small mouth, smooth neck and natural continuous sleeve/shoulder anatomy; white/gold/cyan costume, black tights and U-trim boots, no headwear or stars.",
     "master-clean.png": "Precise local edit of the same master: remove only eye, brow and mouth marks, preserve exact canvas, silhouette, pose and shading.",
     "master-underlay.png": "Same registered clean master; remove sleeves and hands and inpaint the previously hidden dress and slim torso contour, without shoulder balls or sockets.",
-    "rendering": "Continuous main master mesh and registered eye/brow pixels. Near sleeve and legs retain master crops; the complete far arm uses its own proportional sprite. Both arms use rigid shoulder rotation; a registered bodice pass covers the far shoulder root. The same whole-body mirror applies to all features.",
+    "rendering": "Continuous master mesh and original registered eye/brow pixels. Both sleeves stay in a single pass, with the registered bodice covering their roots. Near shoulder pivot sits deeper in the bodice. Seated boots use actual shoe-outline contacts rather than transparent crop corners.",
     "runtime": "Shared kit.createRig, the same mesh renderer as the whale figure. No changes to whale or Coo assets."
   },
   "complete_far_arm": {
@@ -91,6 +92,13 @@
     "generator": "built-in image_gen",
     "reference": "Project-generated master-clean.png costume",
     "prompt": "One isolated complete far-side arm from cloth shoulder through upper arm, bell sleeve, cyan cuff and full small chibi hand. Match white/grey-gold piping and round bronze button; gentle down-right three-quarter pose, no hair, torso, joint ball, wrist gaps, labels or scenery; genuine transparent background.",
-    "rendering": "Complete rigid far arm above hair; a registered bodice pass occludes its root. Near sleeve has root/front passes from identical texture coordinates and rigid deformation. Rigid rotation preserves area instead of folding the sleeve at large angles."
+    "rendering": "Both complete sleeves rotate rigidly above hair. One registered bodice pass covers both shoulder roots, without a cut between arm root and sleeve foreground."
+  },
+  "left_bow_sunhat": {
+    "version": "1.8.0",
+    "generator": "built-in image_gen",
+    "reference": "Project-generated approved portrait-sunhat.png",
+    "prompt": "Isolate complete pale lavender-white sunhat, retaining crown, wide sloping brim, gold band and star on upper right. Move only the gold bow to viewer-left; two tails lie along the brim, fold at its edge and hang fairly straight, no curls. No hair, face, body, background or labels; genuine transparency. Do not mirror the whole hat.",
+    "rendering": "Independent transparent accessory at its native aspect ratio; shared whole-body turn is preserved."
   }
 }
