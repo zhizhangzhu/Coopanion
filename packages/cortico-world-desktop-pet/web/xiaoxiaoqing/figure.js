@@ -156,12 +156,21 @@ export async function createXiaoxiaoqingFigure(base, opts) {
       const [x,y,w,h]=part.source,cv=doc.createElement('canvas');cv.width=w;cv.height=h;
       const c=cv.getContext('2d');c.translate(-x,-y);
       if(id!=='main'){
+        if(part.connector){
+          const {gradient:[a,b],colors,path}=part.connector,shade=c.createLinearGradient(a,0,b,0);
+          shade.addColorStop(0,colors[0]);shade.addColorStop(1,colors[1]);c.fillStyle=shade;c.fill(new Path2D(path));
+        }
+        c.save();
         if(part.path)c.clip(new Path2D(part.path));
+        if(part.clipTop!==undefined){c.beginPath();c.rect(x,part.clipTop,w,y+h-part.clipTop);c.clip()}
+        if(part.clipBottom!==undefined&&part.clipBottom!==null){c.beginPath();c.rect(x,y,w,part.clipBottom-y);c.clip()}
         c.drawImage(sheets[part.atlas??0].image,0,0);
+        c.restore();
       }
       else {
         c.drawImage(sheets[part.atlas].image,0,0);c.globalCompositeOperation='destination-out';
-        for(const [key,p]of Object.entries(model.parts))if(key.endsWith('Leg'))c.fill(new Path2D(p.path));
+        for(const path of model.standingLegCutouts)c.fill(new Path2D(path));
+        c.fillRect(0,model.standingLegClearY,sheets[part.atlas].width,sheets[part.atlas].height-model.standingLegClearY);
       }
       rig.upload(id,cv);
       if(id==='main'||id==='bodyCover'){

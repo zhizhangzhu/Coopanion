@@ -35,10 +35,10 @@ describe('registered Xiaoxiaoqing master',()=>{
     expect(back.layer).toBe('behind-head');expect(front.box).toEqual(back.box);expect(front.source).toEqual(back.source);expect(front.atlas).toBe(back.atlas);
     expect(front.path).toContain(back.path);expect(front.fillRule).toBe('evenodd');expect(front.details).toHaveLength(2);
   });
-  it('leaves the registered geometry unchanged in the neutral standing pose',()=>{
+  it('leaves the registered upper body unchanged in the neutral standing pose',()=>{
     const pose=poseOf({t:0,mode:'idle',face:'neutral'}),frame=frameGeometry(model,pose);
     for(const [id,part]of Object.entries(model.parts)){
-      if(frame.states.alpha?.[id]===0)continue;
+      if(frame.states.alpha?.[id]===0||id.endsWith('Leg')||id.endsWith('Boot'))continue;
       const [x,y,w,h]=part.box;
       for(const p of [[x,y],[x+w,y+h],[x+w*.5,y+h*.5]])frame.point(id,p).forEach((v,i)=>expect(v).toBeCloseTo(p[i],8));
     }
@@ -93,19 +93,43 @@ describe('registered Xiaoxiaoqing master',()=>{
   it('levels the boot direction during a complete walking cycle',()=>{
     for(let phase=0;phase<30;phase++){
       const frame=frameGeometry(model,poseOf({mode:'walk',t:phase/30}));
-      for(const id of ['leftLeg','rightLeg']){const [x,y]=model.parts[id].ankle,a=frame.point(id,[x-1,y+8]),b=frame.point(id,[x+1,y+8]);expect(a[1]).toBeCloseTo(b[1],8)}
+      for(const id of ['leftLeg','rightLeg']){const [x,y]=model.parts[id].ankle,boot=id.replace('Leg','Boot'),a=frame.point(boot,[x-1,y+8]),b=frame.point(boot,[x+1,y+8]);expect(a[1]).toBeCloseTo(b[1],8)}
+    }
+  });
+  it('keeps matched boots rigid and attached to their ankle throughout the gait',()=>{
+    const near=model.parts.leftBoot,far=model.parts.rightBoot;
+    expect(near.box[2]/far.box[2]).toBeLessThan(1.04);expect(near.box[3]/far.box[3]).toBeLessThan(1.04);
+    expect(near.source).toEqual(far.source);expect(model.standingLegCutouts).toHaveLength(2);
+    for(const mode of ['idle','walk','run','dance','drag'])for(let phase=0;phase<24;phase++){
+      const frame=frameGeometry(model,poseOf({mode,t:phase/24,swing:20}));
+      for(const id of ['leftLeg','rightLeg']){
+        const part=model.parts[id],boot=id.replace('Leg','Boot'),[x,y]=part.ankle;
+        const legJoint=frame.point(id,part.ankle),bootJoint=frame.point(boot,part.ankle);
+        legJoint.forEach((v,i)=>expect(v).toBeCloseTo(bootJoint[i],9));
+        for(const piece of [id,boot]){
+          const p=frame.point(piece,[x,y]),dx=frame.point(piece,[x+.01,y]),dy=frame.point(piece,[x,y+.01]);
+          const area=((dx[0]-p[0])*(dy[1]-p[1])-(dy[0]-p[0])*(dx[1]-p[1]))/.0001;
+          expect(area).toBeCloseTo(1,7);
+        }
+        const toe=frame.point(boot,[x+8,y+12]),heel=frame.point(boot,[x-3,y+2]);
+        expect(Math.hypot(toe[0]-heel[0],toe[1]-heel[1])).toBeCloseTo(Math.hypot(11,10),8);
+        if(mode!=='drag')expect(Math.max(...part.sole.map(p=>frame.point(boot,p)[1]))).toBeLessThanOrEqual(256.000001);
+      }
     }
   });
   it('replaces the standing skirt and legs with a dedicated seated lower body',()=>{
     const seated=frameGeometry(model,poseOf({mode:'sit',sit:1}));
-    expect(seated.states.mix).toBe(1);expect(seated.states.alpha).toEqual({leftLeg:0,rightLeg:0,seatedLower:1});
-    expect(model.atlases[model.parts.seatedLower.atlas].file).toBe('seated-lower.png');
+    expect(seated.states.mix).toBe(1);expect(seated.states.alpha).toEqual({leftLeg:0,rightLeg:0,leftBoot:0,rightBoot:0,seatedLower:1,greenStool:1});
+    expect(model.atlases[model.parts.seatedLower.atlas].file).toBe('stool-seated-lower.png');
     const [x,y,w,h]=model.parts.seatedLower.box;
     expect(seated.point('seatedLower',[x+w,y+h])[1]).toBeCloseTo(256,4);
     const middle=frameGeometry(model,poseOf({mode:'sit',sit:.5}));
     expect(middle.states.mix).toBeCloseTo(.5,8);expect(middle.states.alpha.seatedLower).toBeCloseTo(.5,8);
+    expect(middle.states.alpha.greenStool).toBeCloseTo(.5,8);
+    const stool=model.parts.greenStool;expect(model.atlases[stool.atlas].file).toBe('green-stool.png');expect(stool.z).toBeLessThan(model.parts.seatedLower.z);
+    expect(stool.box[1]+stool.box[3]).toBeCloseTo(256,4);
     const standing=frameGeometry(model,poseOf({mode:'idle',sit:0}));
-    expect(standing.states.mix).toBe(0);expect(standing.states.alpha).toEqual({leftLeg:1,rightLeg:1,seatedLower:0});
+    expect(standing.states.mix).toBe(0);expect(standing.states.alpha).toEqual({leftLeg:1,rightLeg:1,leftBoot:1,rightBoot:1,seatedLower:0,greenStool:0});
     for(let sit=0;sit<=1;sit+=.05){const frame=frameGeometry(model,poseOf({mode:'sit',sit}));expect(frame.point('seatedLower',[x+w/2,y+h/2]).every(Number.isFinite)).toBe(true)}
   });
   it('keeps all expression semantics and gesture targets distinct',()=>{

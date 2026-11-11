@@ -75,6 +75,16 @@ it.runIf(chrome && existsSync(chrome))('matches its master in both directions an
    await evaluate(`subject.opts.renderScale=3;render({facing:${facing}})`);const restored=await capture();
    const restoredDiff=await evaluate(`diff(${JSON.stringify(baseline)},${JSON.stringify(restored)},${facing})`);expect(restoredDiff.all).toBeLessThan(.05);console.info('master comparison',JSON.stringify({facing,reference:diff,restored:restoredDiff}));
   }
+  const anklePixels=await evaluate(`(async()=>{
+   const {frameGeometry}=await import('/xiaoxiaoqing/geometry.js'),{poseOf}=await import('/xiaoxiaoqing/figure.js');const result=[],model=subject.opts.model;
+   for(const mode of ['idle','walk','run'])for(const t of [0,.157,.314,.471]){
+    const raw={mode,t};subject.opts.renderScale=3;render(raw);const frame=frameGeometry(model,poseOf(raw));
+    const c=document.createElement('canvas');c.width=1095;c.height=990;const ctx=c.getContext('2d');ctx.drawImage(document.querySelector('[data-figure] canvas'),0,0);
+    for(const id of ['leftLeg','rightLeg']){const p=frame.point(id,model.parts[id].ankle);for(const offset of [-3,-1,1,3])result.push(ctx.getImageData(Math.round((p[0]+55)*3),Math.round((p[1]+offset+40)*3),1,1).data[3])}
+   }
+   return result;
+  })()`);
+  expect(anklePixels.every(a=>a>240)).toBe(true);
   for(const facing of [1,-1]){
    await evaluate(`document.getElementById('pet').setAttribute('transform','${facing<0?'translate(256 0) scale(-1 1)':''}');subject.figure.setScheme('default-sunhat');subject.opts.renderScale=3;render({facing:${facing}})`);
    const fullHat=await capture();
@@ -99,13 +109,15 @@ it.runIf(chrome && existsSync(chrome))('matches its master in both directions an
     for(const mode of ['sit','sleep']){
      render({facing:${facing},mode,sit:1,face:mode==='sleep'?'sleep':'neutral'});
      const c=document.createElement('canvas');c.width=1095;c.height=990;const ctx=c.getContext('2d');ctx.drawImage(document.querySelector('[data-figure] canvas'),0,0);
-     result.push(Object.fromEntries(Object.entries(model.seated.landmarks).map(([id,[u,v]])=>[id,Array.from(ctx.getImageData(Math.round((x+(u-sx)*w/sw+55)*3),Math.round((y+(v-sy)*h/sh+40)*3),1,1).data)])));
+     const pixels=Object.fromEntries(Object.entries(model.seated.landmarks).map(([id,[u,v]])=>[id,Array.from(ctx.getImageData(Math.round((x+(u-sx)*w/sw+55)*3),Math.round((y+(v-sy)*h/sh+40)*3),1,1).data)]));
+     const [stoolX,stoolY]=model.seated.stoolSample;pixels.stool=Array.from(ctx.getImageData(Math.round((stoolX+55)*3),Math.round((stoolY+40)*3),1,1).data);result.push(pixels);
     }
     for(const sit of [.75,.5,.25,0])render({facing:${facing},mode:'idle',sit});
     return result;
    })()`);
    for(const pixels of seatedPixels){
-    for(const id of ['nearKnee','farKnee']){expect(pixels[id][3]).toBeGreaterThan(240);expect(Math.max(...pixels[id].slice(0,3))).toBeLessThan(145)}
+    expect(pixels.stool[3]).toBeGreaterThan(240);expect(pixels.stool[1]-pixels.stool[0]).toBeGreaterThan(25);
+    for(const id of ['nearLeg','farLeg']){expect(pixels[id][3]).toBeGreaterThan(240);expect(Math.max(...pixels[id].slice(0,3))).toBeLessThan(145)}
     for(const id of ['nearBoot','farBoot']){expect(pixels[id][3]).toBeGreaterThan(240);expect(Math.min(...pixels[id].slice(0,3))).toBeGreaterThan(165)}
    }
    const restored=await capture();expect((await evaluate(`diff(${JSON.stringify(standing)},${JSON.stringify(restored)},${facing})`)).all).toBeLessThan(.05);

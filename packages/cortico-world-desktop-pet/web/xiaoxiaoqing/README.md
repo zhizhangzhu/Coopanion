@@ -1,6 +1,6 @@
 # `figure.js` / `geometry.js` / `model.json` — 小小情母图骨架
 
-独立形象 ID `xiaoxiaoqing`，版本 `1.9.0`，形象包 API 2。默认配色；向日葵 / 太阳帽 / 无头饰和星饰可以独立选择。两套头饰共用同一母图与动作，不修改 Coo、大肥鱼或配对信息。
+独立形象 ID `xiaoxiaoqing`，版本 `1.10.0`，形象包 API 2。默认配色；向日葵 / 太阳帽 / 无头饰和星饰可以独立选择。两套头饰共用同一母图与动作，不修改 Coo、大肥鱼或配对信息。
 
 ## 素材与坐标
 
@@ -10,7 +10,7 @@
 
 ## 连续形变
 
-绘制器复用大肥鱼使用的 `kit.createRig` 网格渲染器。头、颈、头发和躯干保持在一张连续纹理上，头部动作通过颈部的渐变形变过渡，不在下颌处横向裁切。两条袖子绕肩根整体转动，保持长度、宽度与面积；两只完整手臂均在头发上方，同坐标的衣身遮罩覆盖两侧肩根；袖子不再分割根部与前景。近侧肩关节向衣身内部收拢，避免抬手时露出拼接边。行走从髋部摆腿，并补偿脚踝角度；坐姿切换至 `seated-lower.png` 专用下半身：裙摆收拢铺地，两个膝盖和两只靴子分开露出；旧站姿裙摆通过衣物区域遮罩淡出，旧腿同步淡出。头发和上身保留；睡姿沿用专用下半身，起身恢复原站姿。两侧向日葵均靠近头发，右侧进一步向内和下方靠拢。太阳帽改用独立透明素材：蝴蝶结位于正面视图左侧，垂带跨过帽檐、在边缘折下。坐姿下半身固定鞋底基线，按原画比例显示，不压短站姿腿部或拉伸站姿裙摆。
+绘制器复用大肥鱼使用的 `kit.createRig` 网格渲染器。头、颈、头发和躯干保持在一张连续纹理上，头部动作通过颈部的渐变形变过渡，不在下颌处横向裁切。两条袖子绕肩根整体转动，保持长度、宽度与面积；两只完整手臂均在头发上方，同坐标的衣身遮罩覆盖两侧肩根；袖子不再分割根部与前景。近侧肩关节向衣身内部收拢，避免抬手时露出拼接边。站姿与行走拆为左右小腿、左右靴子四层：小腿随髋部旋转，靴子通过同一脚踝关节刚性转动。两侧共用匹配轮廓，仅保留 3% 远近差，避免原来的宽窄差与脚踝拉伸。原身体纹理中的腿脚彻底去除，避免残边；坐姿切换至 `stool-seated-lower.png` 专用坐凳下半身：裙摆收拢垂在板凳上，两膝自然弯曲，小腿向下，双靴落地；旧站姿裙摆通过衣物区域遮罩淡出，旧腿同步淡出。头发和上身保留；睡姿沿用专用下半身，起身恢复原站姿。两侧向日葵均靠近头发，右侧进一步向内和下方靠拢。太阳帽改用独立透明素材：蝴蝶结位于正面视图左侧，垂带跨过帽檐、在边缘折下。坐姿下半身固定鞋底基线，按原画比例显示。`green-stool.png` 是参考绿色小生物新绘制的趴卧板凳，无星星或头顶袋子；位于角色后方并固定地面，随坐下/起身渐入渐出，睡姿保留。废弃的地面坐姿下半身移入源码归档，不再发布。
 
 太阳帽的帽檐内侧阴影位于头部后方；帽冠、前帽檐、蝴蝶结与垂带位于前方。前后层使用同一头部与上身变换；垂带单独覆盖，避免裁切阴影时切断缎带。
 
@@ -20,14 +20,14 @@
 
 在「装扮 → 导入」选择 ZIP，确认替换旧版小小情。原有 `default-sunflowers`、`default-sunhat` 预设与独立配饰组合保留，无需重新配对。现有客户端已经支持大肥鱼的网格渲染器，不需要更换应用内核。
 
-`tests/xiaoxiaoqing-figure.test.js` 核对母图注册、刚性袖子面积与肩根连续性、五官与身体共用形变、颈部连续性、行走脚踝和前伸坐姿。`tests/xiaoxiaoqing-browser.test.js` 用真实 Chrome / WebGL 比较左右朝向与母图的实际像素，检查完整表情循环后复位，并运行真实身体的点击、拖拽和动作入口。运行浏览器回归前设置 `COOPANION_TEST_CHROME` 为 Chrome 可执行文件路径；未提供浏览器时该测试显式跳过，不能算作已完成图像验收。
+`tests/xiaoxiaoqing-figure.test.js` 核对母图注册、刚性袖子面积与肩根连续性、五官与身体共用形变、颈部连续性、刚性腿鞋、鞋口连接及坐凳渐变。`tests/xiaoxiaoqing-browser.test.js` 用真实 Chrome / WebGL 比较左右朝向与母图的实际像素，检查完整表情循环后复位，并运行真实身体的点击、拖拽和动作入口。运行浏览器回归前设置 `COOPANION_TEST_CHROME` 为 Chrome 可执行文件路径；未提供浏览器时该测试显式跳过，不能算作已完成图像验收。
 
 `pnpm exec tsx scripts/preview-xiaoxiaoqing.ts` 生成离线动画预览，包含真实绘制器、表情、动作、配饰和拖拽，不连接 QQ、AstrBot 或模型。
 
 ## English
 
-Independent API 2 figure, version 1.9.0. Both headwear styles share one registered full-body master. The clean master removes facial marks; the underlay fills costume surfaces hidden by sleeves and hands. Eye and brow pixels come from the reference master at the same scale and origin. The shared body's whole-figure mirror applies equally to artwork and facial features.
+Independent API 2 figure, version 1.10.0. Both headwear styles share one registered full-body master. The clean master removes facial marks; the underlay fills costume surfaces hidden by sleeves and hands. Eye and brow pixels come from the reference master at the same scale and origin. The shared body's whole-figure mirror applies equally to artwork and facial features.
 
-The renderer uses the whale figure's existing `kit.createRig`. Head, neck, hair and torso stay in one continuous mesh; head motion blends through the neck. Both sleeves rotate rigidly around their shoulders to preserve area at large angles. The complete far-arm sprite includes shoulder, sleeve, cuff and fingers. Both complete sleeves sit above hair, with the registered bodice pass covering both shoulder roots. Sleeves use one uninterrupted pass, and the near pivot is tucked further into the bodice. Hip-driven walking compensates at the ankles. Sitting crossfades to a dedicated gathered skirt and two separated visible knees/boots. A garment-only texture mask fades out the standing skirt without cutting hair; standing legs fade out with it. Sleep reuses the seated layer; returning to standing restores the original textures. Both sunflowers sit closer to the hair. The dedicated seated sprite preserves its native proportions and fixes its boot baseline to the ground. The independent transparent sunhat has a viewer-left bow, with tails crossing the brim and folding down at its edge. Bounds, anchors and hit areas follow the deformed geometry; canvas resolution follows display size and pixel density.
+The renderer uses the whale figure's existing `kit.createRig`. Head, neck, hair and torso stay in one continuous mesh; head motion blends through the neck. Both sleeves rotate rigidly around their shoulders to preserve area at large angles. The complete far-arm sprite includes shoulder, sleeve, cuff and fingers. Both complete sleeves sit above hair, with the registered bodice pass covering both shoulder roots. Sleeves use one uninterrupted pass, and the near pivot is tucked further into the bodice. Walking uses four rigid pieces: paired shins and boots, each pair sharing an ankle joint. Matching silhouettes have a 3% depth difference; boots preserve size through the gait. Original leg/shoe pixels are removed from the main texture. Sitting crossfades to a dedicated low-stool costume, with gathered skirt, bent knees, downward shins and grounded boots. A prone mint-creature stool fades in behind the character and remains during sleep; standing fades it out. No stars or overhead bag are included. The obsolete floor-sitting sprite lives only in the source archive. A garment-only texture mask fades out the standing skirt without cutting hair; standing legs fade out with it. Sleep reuses the seated layer; returning to standing restores the original textures. Both sunflowers sit closer to the hair. The dedicated seated sprite preserves its native proportions and fixes its boot baseline to the ground. The independent transparent sunhat has a viewer-left bow, with tails crossing the brim and folding down at its edge. Bounds, anchors and hit areas follow the deformed geometry; canvas resolution follows display size and pixel density.
 
 Import the ZIP through Dress up → Import and confirm replacing the older Xiaoxiaoqing pack. Existing preset IDs, other figures and pairing remain valid. A real Chrome/WebGL regression compares rendered pixels with the master in both directions, verifies restoration after expressions, and exercises actual body input and motion. Set `COOPANION_TEST_CHROME` to enable it; a missing browser is an explicit skip, not visual acceptance. The hat underside renders behind the head; crown, front brim, bow and ribbon overlay render in front, sharing the same head transforms. Runtime ZIPs and Windows releases exclude artwork/xiaoxiaoqing/archive/. Asset generation prompts and checksums are in `assets.json`.

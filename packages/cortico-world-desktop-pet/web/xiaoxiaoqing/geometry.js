@@ -29,7 +29,8 @@ export function frameGeometry(model, pose) {
   };
   const states={ upper:{a:pose.upperAngle,ty:pose.bodyY}, head:{a:pose.headAngle,tx:pose.headX,ty:pose.headY-pose.bodyY}, main:{fn:main} };
   states.mix=pose.seated;
-  states.alpha={leftLeg:1-pose.seated,rightLeg:1-pose.seated,seatedLower:pose.seated};
+  states.alpha={leftLeg:1-pose.seated,rightLeg:1-pose.seated,leftBoot:1-pose.seated,rightBoot:1-pose.seated,seatedLower:pose.seated,greenStool:pose.seated};
+  states.greenStool={fn:()=>[0,0]};
   states.seatedLower={fn:(u,v,x,y)=>[0,pose.bodyY-model.seated.bodyDrop]};
   for(const [id,angle] of [['leftArm',pose.leftArm],['rightArm',pose.rightArm]]) {
     const part=model.parts[id];
@@ -37,21 +38,15 @@ export function frameGeometry(model, pose) {
   }
   const legPoses={};
   for(const [id,angle,lift] of [['leftLeg',pose.leftLeg,pose.leftFootY],['rightLeg',pose.rightLeg,pose.rightFootY]]) {
-    const part=model.parts[id], sit=pose.seated;
-    const a=angle*(1-sit)+part.sitAngle*sit;
+    const part=model.parts[id],a=angle*(1-pose.seated);
     const stepping=['walk','run','dance'].includes(pose.mode);
-    const point = p => {
-      let q=p;
-      if(stepping && sit<1){const w=smooth(part.ankle[1]-2,part.ankle[1]+2,p[1])*(1-sit);q=rotate(q,-a*w,part.ankle)}
-      if(sit>0){const w=smooth(part.knee[1]-3,part.knee[1]+3,p[1]);q=rotate(q,part.kneeBend*sit*w,part.knee)}
-      return rotate(q,a,part.pivot);
-    };
-    const [x,y,w,h]=part.box;
-    const bottom=Math.max(...[[x,y],[x+w,y],[x,y+h],[x+w,y+h]].map(p=>point(p)[1]));
-    const sole=Math.max(...part.sole.map(p=>point(p)[1]));
-    const dy=(stepping ? 256-bottom+lift : 0)*(1-sit)+(256-sole)*sit;
-    const fn=(u,v,x,y)=>{const q=point([x,y]);return[q[0]+25*sit-x,q[1]+dy-y]};
-    states[id]={fn};legPoses[id]={a,dy};
+    const ankle=rotate(part.ankle,a,part.pivot),footAngle=stepping?0:a;
+    const bootPoint=p=>{const q=rotate(p,footAngle,part.ankle);return[q[0]+ankle[0]-part.ankle[0],q[1]+ankle[1]-part.ankle[1]]};
+    const bottom=Math.max(...part.sole.map(p=>bootPoint(p)[1]));
+    const dy=['air','drag'].includes(pose.mode)?0:256-bottom+(stepping?lift:0);
+    const fn=(u,v,x,y)=>{const q=rotate([x,y],a,part.pivot);return[q[0]-x,q[1]+dy-y]};
+    const bootFn=(u,v,x,y)=>{const q=bootPoint([x,y]);return[q[0]-x,q[1]+dy-y]};
+    states[id]={fn};states[id.replace('Leg','Boot')]={fn:bootFn};legPoses[id]={a,dy,footAngle};
   }
   return {states,head,upper,main,legPoses,point(id,p) {
     if(id==='main'||model.parts[id]?.parent==='main'){const d=main(0,0,...p);return upper([p[0]+d[0],p[1]+d[1]])}

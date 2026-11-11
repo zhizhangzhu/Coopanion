@@ -11,7 +11,8 @@
     "master-underlay.png": "680c9652341662ce84a8d1184557d4de46dd3dc24c64d732a3761e477a76ec20",
     "far-arm.png": "9b85a8ea64cb1dba71fa28357b48068b73dc3db2a337a6adef06529ab826e3eb",
     "sunhat-left-bow.png": "e2342e19d6f38382439273c0b28e8c5b6ada5c2d0c995062ae89dd254deb8e92",
-    "seated-lower.png": "0a94ba40ae115fa8a09698ae976c985fc21dee503aad9c713b6c1dec28262f20"
+    "stool-seated-lower.png": "0729846bee2febc797b466d24a974b9ffa9d4575a1d9efa7f8f773e983b990dc",
+    "green-stool.png": "a1425e77d0c5675b39a631871b5996c65bb1b283f4bdd1179d5d5002e9c7cfb0"
   },
   "layer_layout": "model.json",
   "original_figures_modified": false,
@@ -22,7 +23,7 @@
     "master-reference.png": "One continuous 20–25 degree facing-right chibi master, same silver hair, one grey-lilac eye, centered small mouth, smooth neck and natural continuous sleeve/shoulder anatomy; white/gold/cyan costume, black tights and U-trim boots, no headwear or stars.",
     "master-clean.png": "Precise local edit of the same master: remove only eye, brow and mouth marks, preserve exact canvas, silhouette, pose and shading.",
     "master-underlay.png": "Same registered clean master; remove sleeves and hands and inpaint the previously hidden dress and slim torso contour, without shoulder balls or sockets.",
-    "rendering": "Continuous master mesh and original eye/brow pixels remain unchanged in standing. Sitting uses a dedicated gathered skirt and visibly separated knees/boots; garment-only mixed textures remove the standing skirt while preserving hair and upper costume.",
+    "rendering": "Continuous master mesh and registered eye/brow pixels. Standing/walking use matched independent shins and boots with shared ankle joints. Sitting uses a dedicated low-stool costume and an independently fading mint-creature stool, preserving the same upper body and headwear.",
     "runtime": "Shared kit.createRig, the same mesh renderer as the whale figure. No changes to whale or Coo assets."
   },
   "complete_far_arm": {
@@ -45,14 +46,23 @@
     "source": "Existing sunhat-left-bow.png, unchanged pixels",
     "rendering": "Native SVG clipping splits the painted underside behind the head. Crown/front brim and ribbon-detail overlay stay in front. Both layers share head/upper-body transforms."
   },
-  "dedicated_seated_lower": {
-    "version": "1.9.0",
+  "stool_seated_lower": {
+    "version": "1.10.0",
     "generator": "built-in image_gen",
-    "references": [
-      "Project-generated master-clean.png for costume and shading",
-      "Operator-provided whale screenshot for sitting pose only"
-    ],
-    "prompt": "Headless/armless waist-down floor-sitting sprite: compact white/gold skirt with cyan lining gathered over lap and spread onto floor; both charcoal-tights knees separated and visible beyond hem, both white U-trim boots fully visible in staggered near/far perspective facing right. No kneeling, squatting, standing legs or long standing A-line skirt covering knees. No head/hair/arms/background/shadow. Refine attachment edge to a plain white/gold waist seam, remove beaded collar; genuine transparent outside silhouette.",
-    "rendering": "Independent seated lower-body layer behind the registered upper master. Standing skirt pixels fade out through a garment-only mask, standing legs fade out, new lower body fades in. Head, neck, hair, upper costume, sleeves and headwear retain their existing artwork. Sleep uses the same seated layer; standing restores the original textures."
+    "reference": "Project-generated master-clean.png costume",
+    "prompt": "Detachable fully clothed chibi doll costume lower section: white/gold diagonal-panel gathered skirt with cyan lining, two covered charcoal trouser legs bent naturally for a low stool, shins downward, both white U-trim boots on one baseline. Simple waist attachment, no torso/head/hair/hands/chair/collar/background or cast shadow; transparent outside silhouette.",
+    "rendering": "Dedicated seated costume replacing the floor-sitting variant; hips rest over green creature back, both boots grounded. Original upper body and headwear retained."
+  },
+  "green_stool": {
+    "version": "1.10.0",
+    "generator": "built-in image_gen",
+    "reference": "Operator-provided mint creature sketch; original not distributed",
+    "prompt": "Mint-green rounded creature lying prone as a soft low stool: huge dark-grey oval eyes, tiny white mouth, pointed ear corners and stubby paws. Face at viewer-left, broad level rounded back toward right, belly and paws on ground. No bag, stars, tail, hardware, text or background; polished soft anime shading and transparent silhouette.",
+    "rendering": "Independent furniture layer behind the character, fixed to the ground. Alpha follows seated transition; disappears when standing, walking or being lifted."
+  },
+  "walking_leg_boot_rig": {
+    "version": "1.10.0",
+    "source": "Existing master-clean.png pixels, no additional raster asset",
+    "rendering": "Four independent rigid pieces: two shins and two boots. Matched leg/boot silhouettes with 3% depth difference, hip rotation and a shared ankle socket per pair. Boots remain rigid through gait, calf clips exclude old shoe rims, and original lower legs are removed from the main texture."
   }
 }
