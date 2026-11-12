@@ -10,6 +10,7 @@ import type { WorldDefinition, WorldSection } from 'cortico/world.ts';
 import type { StreamEvent } from 'cortico/protocol/open-responses/index.ts';
 import { renderWorldEnvPrompt } from 'cortico/core/prefix.ts';
 import { SecretVault } from './secrets.ts';
+import { withTerminalPrompts } from './prompts.ts';
 interface Slot { world: World; host?: WorldHost; active: boolean; label: string }
 export class NativeBridge {
   core?: Core<CoreConfig>;
@@ -27,7 +28,7 @@ export class NativeBridge {
   wrap(definition: WorldDefinition<WorldSection>): WorldDefinition<WorldSection> {
     const bridge = this;
     return { ...definition, create(context) {
-      const world = definition.create({ ...context, secret: (name) => bridge.vault.get(definition.id, name), storeSecret: (name, value) => bridge.vault.set(definition.id, name, value) });
+      const world = withTerminalPrompts(definition.create({ ...context, secret: (name) => bridge.vault.get(definition.id, name), storeSecret: (name, value) => bridge.vault.set(definition.id, name, value) }));
       const slot: Slot = { world, active: false, label: definition.label }; bridge.slots.set(world.id, slot);
       return new Proxy(world, { get(target, key) {
         if (key === 'start') return async (base: WorldHost) => {
@@ -144,7 +145,8 @@ export class NativeBridge {
       try {
         const tools = supported ? slot.world.tools().map(({ handler, ...schema }) => schema) : [];
         const environment = supported ? (await renderWorldEnvPrompt(slot.world, { packageDir: this.root, deploymentDir: this.root })).text : '';
-        worlds.push({ id, label: slot.label, supported, environment, tools, compatibility: 'native-world-and-ui', limitations: ['output-after-generation', 'remote-coordinator-controls-cognition'] });
+        const appearance = id === 'desktop-pet' && supported ? (slot.world as World & { petState?(): Record<string, unknown> }).petState?.().appearance : undefined;
+        worlds.push({ id, label: slot.label, supported, environment, ...(typeof appearance === 'string' ? { appearance } : {}), tools, compatibility: 'native-world-and-ui', limitations: ['output-after-generation', 'remote-coordinator-controls-cognition'] });
       } catch { worlds.push({ id, label: slot.label, supported: false, tools: [], reason: 'world_catalog_failed' }); }
     }
     return { worlds };

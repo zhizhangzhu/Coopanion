@@ -30,9 +30,26 @@ it('serves original configuration, panels and chat while bypassing every local m
       const locked = await fetch(base+'/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({group,values:{[key!]: 'Local override'}}) });
       expect(locked.ok).toBe(false); expect(await locked.text()).toContain(key === 'timezone' ? 'timezone' : 'astrbot_managed_setting');
     }
-    const available = (await runtime.bridge.catalog()).worlds as Array<{ id: string; tools: Array<{ name: string }> }>;
+    const available = (await runtime.bridge.catalog()).worlds as Array<{ id: string; environment: string; appearance?: string; tools: Array<{ name: string }> }>;
     const desktop = available.find((world) => world.id === 'desktop-pet')!;
     expect(desktop.tools.some((tool) => tool.name === 'pet_cua_open_settings')).toBe(true);
+    const prefix = await get('/api/prompts/prefix');
+    expect(prefix.segments).toEqual(expect.arrayContaining([expect.objectContaining({ sourceKey: 'worlds.desktop-pet.envPrompt', text: expect.stringContaining(desktop.environment) })]));
+    expect(prefix.segments.some((segment: { sourceKey?: string }) => segment.sourceKey === 'worlds.console.envPrompt')).toBe(false);
+    expect(available.some(world => world.id === 'console')).toBe(false);
+    const documents = (await get('/api/prompts')).prompts;
+    expect(documents.find((doc: {key:string}) => doc.key === 'worlds.console.envPrompt').content).toContain('Optional compatibility console');
+    const petDoc = documents.find((doc: {key:string}) => doc.key === 'worlds.desktop-pet.envPrompt');
+    const custom = petDoc.content+'\nOperator-approved prompt addition.\n';
+    const saved = await fetch(base+'/api/prompts', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ key:petDoc.key,content:custom,baseRevision:petDoc.revision }) });
+    expect(saved.ok).toBe(true);
+    const updated = ((await runtime.bridge.catalog()).worlds as typeof available).find(world => world.id === 'desktop-pet')!;
+    expect(updated.environment).toContain('Operator-approved prompt addition.');
+    (runtime.bridge.slots.get('desktop-pet')!.world as unknown as { dress(patch: Record<string,string>): void }).dress({ figure:'xiaoxiaoqing', scheme:'default-sunhat' });
+    const changed = ((await runtime.bridge.catalog()).worlds as typeof available).find(world => world.id === 'desktop-pet')!;
+    expect(changed.appearance).toContain('grey-lilac');expect(changed.appearance).toContain('gomidasu');
+    expect(changed.environment).toContain(changed.appearance);
+
     expect(desktop.tools.some((tool) => tool.name === 'pet_cua_key')).toBe(false);
     const settingsResult = await runtime.bridge.call('desktop-pet', 'pet_cua_open_settings', {}, new AbortController().signal);
     expect(settingsResult.status).toBe('completed');

@@ -890,6 +890,7 @@ export class DesktopPetWorld implements World {
   private snapshot(): Record<string, unknown> {
     return {
       skin: this.cfg.skin,
+      appearance: this.bodyText(this.currentPack()),
       roam: this.quiet?.roam ?? this.cfg.roam,
       sound: this.quiet?.sound ?? this.cfg.sound,
       sounds: this.cfg.sounds,
@@ -2140,6 +2141,7 @@ export class DesktopPetWorld implements World {
       /** The OBS overlay page while `window.exportOverlay` is on. */
       overlayUrl: this.server.port && this.cfg.window.exportOverlay ? `${this.server.origin}/overlay` : null,
       skin: this.cfg.skin,
+      appearance: this.bodyText(this.currentPack()),
       /** What the person is called while `user` is empty, in the app language. */
       defaultUser: this.ui.defaultUser,
       window: this.windowHost?.state() ?? null,

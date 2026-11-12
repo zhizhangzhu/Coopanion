@@ -1,6 +1,6 @@
 # `figure.js` / `geometry.js` / `model.json` — 小小情母图骨架
 
-独立形象 ID `xiaoxiaoqing`，版本 `1.10.2`，形象包 API 2。默认配色；向日葵 / 太阳帽 / 无头饰和星饰可以独立选择。两套头饰共用同一母图与动作，不修改 Coo、大肥鱼或配对信息。
+独立形象 ID `xiaoxiaoqing`，版本 `1.10.3`，形象包 API 2。默认配色；向日葵 / 太阳帽 / 无头饰和星饰可以独立选择。两套头饰共用同一母图与动作，不修改 Coo、大肥鱼或配对信息。
 
 ## 素材与坐标
 
@@ -26,8 +26,12 @@
 
 ## English
 
-Independent API 2 figure, version 1.10.2. Both headwear styles share one registered full-body master. The clean master removes facial marks; the underlay fills costume surfaces hidden by sleeves and hands. Eye and brow pixels come from the reference master at the same scale and origin. The shared body's whole-figure mirror applies equally to artwork and facial features.
+Independent API 2 figure, version 1.10.3. Both headwear styles share one registered full-body master. The clean master removes facial marks; the underlay fills costume surfaces hidden by sleeves and hands. Eye and brow pixels come from the reference master at the same scale and origin. The shared body's whole-figure mirror applies equally to artwork and facial features.
 
 The renderer uses the whale figure's existing `kit.createRig`. Head, neck, hair and torso stay in one continuous mesh; head motion blends through the neck. Both sleeves rotate rigidly around their shoulders to preserve area at large angles. The complete far-arm sprite includes shoulder, sleeve, cuff and fingers. Both complete sleeves sit above hair, with the registered bodice pass covering both shoulder roots. Sleeves use one uninterrupted pass, and the near pivot is tucked further into the bodice. Walking uses four rigid pieces: paired shins and boots, each pair sharing an ankle joint. Calves and boots share one native leg and ankle registration, with a 3% depth difference. A clean calf mask and concealed tights extension overlap the boot opening. Rigid boots roll gently with the shin through the gait instead of remaining fixed horizontally. Original leg/shoe pixels are removed from the main texture. Sitting crossfades to a dedicated low-stool costume, with gathered skirt, bent knees, downward shins and grounded boots. A compact prone mint-creature stool, with a large face and short back at its native aspect ratio, fades in behind the character and remains during sleep; standing fades it out. No stars or overhead bag are included. The obsolete floor-sitting sprite lives only in the source archive. A garment-only texture mask fades out the standing skirt without cutting hair; standing legs fade out with it. Sleep reuses the seated layer; returning to standing restores the original textures. Both sunflowers sit closer to the hair. The dedicated seated sprite preserves its native proportions and fixes its boot baseline to the ground. The independent transparent sunhat has a viewer-left bow, with tails crossing the brim and folding down at its edge. Bounds, anchors and hit areas follow the deformed geometry; canvas resolution follows display size and pixel density.
 
 Import the ZIP through Dress up → Import and confirm replacing the older Xiaoxiaoqing pack. Existing preset IDs, other figures and pairing remain valid. A real Chrome/WebGL regression compares rendered pixels with the master in both directions, verifies restoration after expressions, and exercises actual body input and motion. Set `COOPANION_TEST_CHROME` to enable it; a missing browser is an explicit skip, not visual acceptance. The hat underside renders behind the head; crown, front brim, bow and ribbon overlay render in front, sharing the same head transforms. Runtime ZIPs and Windows releases exclude artwork/xiaoxiaoqing/archive/. Asset generation prompts and checksums are in `assets.json`.
+
+当前外观说明随形象清单与所选头饰、星饰传递给 AstrBot；绿色坐凳伙伴名为小垃圾（gomidasu）。它与小小情自己的身体分别描述。
+
+The selected look is reported to AstrBot from this manifest and its headwear/star picks. The green seat companion is named 小垃圾 (gomidasu), distinct from the bot’s own body.

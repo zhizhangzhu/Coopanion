@@ -18,6 +18,7 @@ import { followPetLook } from '../console-theme.ts';
 import { noticeDefinition, NOTICE_ID } from '../notice.ts';
 import { coreText } from '../i18n/index.ts';
 import { NativeBridge } from './native-bridge.ts';
+import { terminalPromptSegments } from './prompts.ts';
 import { TerminalConnection } from './connection.ts';
 import { pairing, type Pairing, type TerminalState } from './protocol.ts';
 import { syncQQAvatar } from './avatar.ts';
@@ -81,7 +82,7 @@ export async function createNativeTerminal(options: NativeTerminalOptions) {
       build: (loaded) => {
         config = loaded.config;
         const persona: Persona = { memoryDir: loaded.memoryDir, blobs: { put: () => { throw new Error('memory_managed_by_astrbot'); }, get: () => null, list: () => [] },
-          attach: () => {}, systemSegments: async () => presentation.persona ? [{ title: 'AstrBot', text: presentation.persona }] : [], ownToolNames: () => [], declareSessions: () => [{ id: 'main', label: 'AstrBot', persistent: true, receivesEvents: true, tools: () => [], rounds: () => ({ soft: 1, hard: 1 }) }] };
+          attach: () => {}, systemSegments: async ({ worlds }) => terminalPromptSegments(presentation.persona, worlds), ownToolNames: () => [], declareSessions: () => [{ id: 'main', label: 'AstrBot', persistent: true, receivesEvents: true, tools: () => [], rounds: () => ({ soft: 1, hard: 1 }) }] };
         return { persona, llm: { respond: async () => { throw new Error('local_model_disabled_use_astrbot'); } }, webUi: {
           configGroups: [group], configOptions: (kind) => kind === 'coopanion.language' ? LANGUAGES.map((value) => ({ value, label: LANGUAGE_NAMES[value] })) : [],
           status: () => ({ astrbot: status(), displayName: config.displayName, loop: { estTokens: presentation.tokens, context: { hardTokens: null } }, modelConnection: { ready: online, moduleTitle: 'AstrBot', model: String(identity.model_id || 'AstrBot'), name: String(identity.model_id || 'AstrBot') } }),
