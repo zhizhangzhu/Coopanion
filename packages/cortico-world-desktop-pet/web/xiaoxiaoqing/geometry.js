@@ -40,7 +40,7 @@ export function frameGeometry(model, pose) {
   for(const [id,angle,lift] of [['leftLeg',pose.leftLeg,pose.leftFootY],['rightLeg',pose.rightLeg,pose.rightFootY]]) {
     const part=model.parts[id],a=angle*(1-pose.seated);
     const stepping=['walk','run','dance'].includes(pose.mode);
-    const ankle=rotate(part.ankle,a,part.pivot),footAngle=stepping?0:a;
+    const ankle=rotate(part.ankle,a,part.pivot),footAngle=stepping?clamp(a*.65,-12,12):a;
     const bootPoint=p=>{const q=rotate(p,footAngle,part.ankle);return[q[0]+ankle[0]-part.ankle[0],q[1]+ankle[1]-part.ankle[1]]};
     const bottom=Math.max(...part.sole.map(p=>bootPoint(p)[1]));
     const dy=['air','drag'].includes(pose.mode)?0:256-bottom+(stepping?lift:0);

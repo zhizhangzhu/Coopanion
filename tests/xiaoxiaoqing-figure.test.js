@@ -90,10 +90,26 @@ describe('registered Xiaoxiaoqing master',()=>{
     const p=poseOf({face:'thinking',t:0}),frame=frameGeometry(model,p),x=masterPoint(model,model.neck)[0];
     for(const y of model.headBand){const a=frame.point('main',[x,y-.001]),b=frame.point('main',[x,y+.001]);expect(Math.hypot(b[0]-a[0],b[1]-a[1])).toBeLessThan(.01)}
   });
-  it('levels the boot direction during a complete walking cycle',()=>{
-    for(let phase=0;phase<30;phase++){
-      const frame=frameGeometry(model,poseOf({mode:'walk',t:phase/30}));
-      for(const id of ['leftLeg','rightLeg']){const [x,y]=model.parts[id].ankle,boot=id.replace('Leg','Boot'),a=frame.point(boot,[x-1,y+8]),b=frame.point(boot,[x+1,y+8]);expect(a[1]).toBeCloseTo(b[1],8)}
+  it('rolls boots gently with the shin through walking and running cycles',()=>{
+    for(const mode of ['walk','run'])for(let phase=0;phase<30;phase++){
+      const frame=frameGeometry(model,poseOf({mode,t:phase/30}));
+      for(const id of ['leftLeg','rightLeg']){
+        const {a,footAngle}=frame.legPoses[id];
+        expect(Math.abs(footAngle)).toBeLessThanOrEqual(12);
+        expect(Math.abs(a-footAngle)).toBeLessThanOrEqual(7);
+        if(Math.abs(a)>1)expect(Math.sign(footAngle)).toBe(Math.sign(a));
+      }
+    }
+  });
+  it('registers the painted calf and boot opening to the same native ankle',()=>{
+    for(const id of ['leftLeg','rightLeg']){
+      const leg=model.parts[id],boot=model.parts[id.replace('Leg','Boot')];
+      expect(leg.registration).toEqual(boot.registration);
+      for(const part of [leg,boot]){
+        const [u,v]=part.registration.sourceAnkle,[sx,sy,sw,sh]=part.source,[x,y,w,h]=part.box;
+        expect(x+(u-sx)*w/sw).toBeCloseTo(part.ankle[0],9);
+        expect(y+(v-sy)*h/sh).toBeCloseTo(part.ankle[1],9);
+      }
     }
   });
   it('keeps matched boots rigid and attached to their ankle throughout the gait',()=>{

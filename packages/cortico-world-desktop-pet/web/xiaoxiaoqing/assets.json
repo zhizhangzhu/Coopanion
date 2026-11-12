@@ -61,8 +61,8 @@
     "rendering": "Native aspect ratio, unchanged seat height and ground baseline. A vector silhouette clip follows the solid alpha boundary to exclude generated external glow. Furniture remains behind character and follows seated fade."
   },
   "walking_leg_boot_rig": {
-    "version": "1.10.0",
+    "version": "1.10.2",
     "source": "Existing master-clean.png pixels, no additional raster asset",
-    "rendering": "Four independent rigid pieces: two shins and two boots. Matched leg/boot silhouettes with 3% depth difference, hip rotation and a shared ankle socket per pair. Boots remain rigid through gait, calf clips exclude old shoe rims, and original lower legs are removed from the main texture."
+    "rendering": "Four rigid pieces from the same original near leg: native calf and complete boot coordinates share one ankle socket and horizontal scale. Calf artwork excludes the old painted cuff and extends behind the boot opening. Boots roll by 65 percent of shin rotation, capped at 12 degrees, with ground-normalized soles. Both sides keep a 3 percent depth difference."
   }
 }
