@@ -128,6 +128,8 @@ describe('registered Xiaoxiaoqing master',()=>{
     expect(middle.states.alpha.greenStool).toBeCloseTo(.5,8);
     const stool=model.parts.greenStool;expect(model.atlases[stool.atlas].file).toBe('green-stool.png');expect(stool.z).toBeLessThan(model.parts.seatedLower.z);
     expect(stool.box[1]+stool.box[3]).toBeCloseTo(256,4);
+    expect(stool.box[2]/stool.box[3]).toBeCloseTo(stool.source[2]/stool.source[3],8);
+    expect(stool.box[2]/stool.box[3]).toBeLessThan(1.6);
     const standing=frameGeometry(model,poseOf({mode:'idle',sit:0}));
     expect(standing.states.mix).toBe(0);expect(standing.states.alpha).toEqual({leftLeg:1,rightLeg:1,leftBoot:1,rightBoot:1,seatedLower:0,greenStool:0});
     for(let sit=0;sit<=1;sit+=.05){const frame=frameGeometry(model,poseOf({mode:'sit',sit}));expect(frame.point('seatedLower',[x+w/2,y+h/2]).every(Number.isFinite)).toBe(true)}

@@ -12,7 +12,7 @@
     "far-arm.png": "9b85a8ea64cb1dba71fa28357b48068b73dc3db2a337a6adef06529ab826e3eb",
     "sunhat-left-bow.png": "e2342e19d6f38382439273c0b28e8c5b6ada5c2d0c995062ae89dd254deb8e92",
     "stool-seated-lower.png": "0729846bee2febc797b466d24a974b9ffa9d4575a1d9efa7f8f773e983b990dc",
-    "green-stool.png": "a1425e77d0c5675b39a631871b5996c65bb1b283f4bdd1179d5d5002e9c7cfb0"
+    "green-stool.png": "c76db0ef57be56833fc965656a7831fca2bb5d59fb3572fbf4dd0ffff1fc2ed8"
   },
   "layer_layout": "model.json",
   "original_figures_modified": false,
@@ -54,11 +54,11 @@
     "rendering": "Dedicated seated costume replacing the floor-sitting variant; hips rest over green creature back, both boots grounded. Original upper body and headwear retained."
   },
   "green_stool": {
-    "version": "1.10.0",
+    "version": "1.10.1",
     "generator": "built-in image_gen",
-    "reference": "Operator-provided mint creature sketch; original not distributed",
-    "prompt": "Mint-green rounded creature lying prone as a soft low stool: huge dark-grey oval eyes, tiny white mouth, pointed ear corners and stubby paws. Face at viewer-left, broad level rounded back toward right, belly and paws on ground. No bag, stars, tail, hardware, text or background; polished soft anime shading and transparent silhouette.",
-    "rendering": "Independent furniture layer behind the character, fixed to the ground. Alpha follows seated transition; disappears when standing, walking or being lifted."
+    "reference": "Existing project-generated stool plus operator-provided original mint creature sketch; references not distributed",
+    "prompt": "Redraw the long prone mint creature as a compact chubby sprite, large grey oval eyes, tiny white mouth, pointed ear corners and stubby grounded paws. Face occupies two thirds of the width, short rounded back toward viewer-right. Preserve mint palette and soft shading, no stars, overhead bag or added props; transparent background. Follow-up edit removes external haze while retaining the silhouette.",
+    "rendering": "Native aspect ratio, unchanged seat height and ground baseline. A vector silhouette clip follows the solid alpha boundary to exclude generated external glow. Furniture remains behind character and follows seated fade."
   },
   "walking_leg_boot_rig": {
     "version": "1.10.0",

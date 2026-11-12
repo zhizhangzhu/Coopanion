@@ -9,7 +9,8 @@
     "walking-legs.png": "321d4a3ed02aa42ff95ce17ee9fb6d99af88ecc21a0a7e5ed1348add2c09d156",
     "directional-heads.png": "ae4d52ab67534eafdf197c485909056bbfd1097fb0a02f7a976ecbbac6c1546b",
     "side-body.png": "e5fa3945df79f095c18432eea621f78666d71a4fe7b1963e880b12d25b459344",
-    "seated-lower-floor-1.9.0.png": "0a94ba40ae115fa8a09698ae976c985fc21dee503aad9c713b6c1dec28262f20"
+    "seated-lower-floor-1.9.0.png": "0a94ba40ae115fa8a09698ae976c985fc21dee503aad9c713b6c1dec28262f20",
+    "green-stool-long-1.10.0.png": "a1425e77d0c5675b39a631871b5996c65bb1b283f4bdd1179d5d5002e9c7cfb0"
   },
   "provenance": {
     "format": 1,
@@ -116,5 +117,12 @@
     ],
     "prompt": "Headless/armless waist-down floor-sitting sprite: compact white/gold skirt with cyan lining gathered over lap and spread onto floor; both charcoal-tights knees separated and visible beyond hem, both white U-trim boots fully visible in staggered near/far perspective facing right. No kneeling, squatting, standing legs or long standing A-line skirt covering knees. No head/hair/arms/background/shadow. Refine attachment edge to a plain white/gold waist seam, remove beaded collar; genuine transparent outside silhouette.",
     "rendering": "Independent seated lower-body layer behind the registered upper master. Standing skirt pixels fade out through a garment-only mask, standing legs fade out, new lower body fades in. Head, neck, hair, upper costume, sleeves and headwear retain their existing artwork. Sleep uses the same seated layer; standing restores the original textures."
+  },
+  "green_stool_1_10_0": {
+    "version": "1.10.0",
+    "generator": "built-in image_gen",
+    "reference": "Operator-provided mint creature sketch; original not distributed",
+    "prompt": "Mint-green rounded creature lying prone as a soft low stool: huge dark-grey oval eyes, tiny white mouth, pointed ear corners and stubby paws. Face at viewer-left, broad level rounded back toward right, belly and paws on ground. No bag, stars, tail, hardware, text or background; polished soft anime shading and transparent silhouette.",
+    "rendering": "Independent furniture layer behind the character, fixed to the ground. Alpha follows seated transition; disappears when standing, walking or being lifted."
   }
 }
