@@ -71,7 +71,7 @@ export class WindowHost {
   }
 
   start(cmd: HostCommand): void {
-    if (this.child) return;
+    if (this.child) { this.setVisible(true); return; }
     if ('missing' in cmd) {
       this.st = { phase: 'missing', pid: null, source: null, detail: cmd.missing };
       return;
@@ -82,7 +82,7 @@ export class WindowHost {
     let child: ChildProcess;
     try {
       // the window closes by itself if this process dies without stopping it
-      child = spawn(cmd.command, [...cmd.args, `--parent-pid=${process.pid}`], { env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: false });
+      child = spawn(cmd.command, [...cmd.args, `--parent-pid=${process.pid}`], { env, stdio: ['ignore', 'pipe', 'pipe', 'ipc'], windowsHide: false });
     } catch (err) {
       this.st = { phase: 'error', pid: null, source: cmd.source, detail: this.text().startFailed((err as Error).message) };
       return;
@@ -107,6 +107,16 @@ export class WindowHost {
       }
       this.st = { phase: 'stopped', pid: null, source: cmd.source, detail: code === 0 ? this.text().closed : this.text().exited(code) };
     });
+  }
+
+  /** The host handles visibility directly, including while its renderer is loading. */
+  setVisible(visible: boolean): boolean {
+    const child = this.child;
+    if (!child?.connected) return false;
+    child.send({ type: 'desktop-pet:visibility', visible }, (err) => {
+      if (err && this.child === child) this.log.warn(`Window visibility failed: ${err.message}`);
+    });
+    return true;
   }
 
   async stop(): Promise<void> {

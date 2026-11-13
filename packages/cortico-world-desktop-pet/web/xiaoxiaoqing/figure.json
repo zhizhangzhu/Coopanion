@@ -1,0 +1,795 @@
+{
+  "manifest": 2,
+  "api": 2,
+  "id": "xiaoxiaoqing",
+  "version": "1.10.4",
+  "name": {
+    "zh": "小小情",
+    "zh-Hant": "小小情",
+    "en": "Xiaoxiaoqing",
+    "ja": "Xiaoxiaoqing",
+    "ko": "Xiaoxiaoqing",
+    "fr": "Xiaoxiaoqing",
+    "de": "Xiaoxiaoqing",
+    "es-419": "Xiaoxiaoqing",
+    "pt-BR": "Xiaoxiaoqing",
+    "it": "Xiaoxiaoqing",
+    "ru": "Xiaoxiaoqing"
+  },
+  "about": {
+    "zh": "你自己的银白发 Q 版身体，侧分厚刘海遮住一只眼睛，露出的眼睛为浅灰紫色；后发柔软垂到肩背。白色短裙外衣带黄色斜向拼片、细金线、青色袖里与裙内衬，喇叭袖、深灰裤袜、白色金边短靴，无尾巴。头饰随当前选择：两朵向日葵分别有黑色笑脸与月牙花心、配黑缎带；或浅色宽檐太阳帽、黄色帽带、左侧蝴蝶结与沿帽檐折下的垂带。刘海星饰独立开关。坐下时短胖绿色生物小垃圾（gomidasu）渐入托住你，起身时渐出。它是你的坐凳伙伴，不是你自己。",
+    "zh-Hant": "你自己的銀白髮 Q 版身體，側瀏海遮住一眼、另一眼淺灰紫色。白黃斜拼短裙外衣、金邊、青色袖裡與裙襯、深灰褲襪、白色金邊短靴，沒有尾巴。可選不對稱向日葵頭飾（黑笑臉／月牙花心、黑緞帶）或淡色寬簷太陽帽（黃帽帶、左側蝴蝶結與折下垂帶），瀏海星飾獨立切換。坐下時薄荷綠小垃圾（gomidasu）漸入托住你，起身漸出；它是坐凳夥伴，不是你自己。",
+    "en": "Your own silver-haired chibi body: thick side fringe covering one eye, one pale grey-lilac eye visible, soft shoulder/back-length hair. White short coat-dress with yellow diagonal panels, fine gold trim, cyan bell-sleeve and skirt lining, charcoal tights and white gold-trim ankle boots; no tail. Headwear follows the current selection: asymmetric sunflowers with black smiling and crescent centres and black ribbons, or a pale wide-brim sunhat with yellow band, viewer-left bow and tails folding down over its edge. Fringe stars are independently selectable. When you sit, the compact mint-green creature 小垃圾 (gomidasu) fades in to support you and fades out as you stand. It is your seat companion, not another identity of yours.",
+    "ja": "あなた自身の銀白髪のデフォルメ姿。片目を覆う前髪、見える目は淡い灰紫。白と黄色の斜め切替ワンピース、金の縁取り、水色の裏地、濃灰タイツ、白い金縁ブーツ。尻尾なし。非対称のひまわり飾り（笑顔と三日月の花芯、黒リボン）、または黄色リボン付きの淡色つば広帽子を選択。前髪の星は別に切替。座ると緑の小垃圾（gomidasu）が座面として現れ、立つと消える。座る相棒であり、別のあなたではない。",
+    "ko": "은백색 머리와 한쪽 눈을 가린 앞머리, 연한 회보라색 눈을 가진 자신의 작은 몸. 흰색·노란색 사선 원피스, 금색 테두리와 청록 안감, 짙은 회색 스타킹, 흰 부츠이며 꼬리는 없다. 웃는 얼굴·초승달 꽃심의 비대칭 해바라기와 검은 리본, 또는 노란 리본의 밝은 챙모자를 고를 수 있다. 별 장식은 별도로 선택한다. 앉을 때 초록색 小垃圾(gomidasu)가 의자로 나타나며 일어나면 사라진다. 좌석 친구이며 또 다른 자신은 아니다.",
+    "fr": "Ton propre corps chibi aux cheveux argentés, frange couvrant un œil et œil gris-lilas visible. Robe-manteau blanche et jaune, liserés dorés, doublure cyan, collants anthracite et bottines blanches; sans queue. Tournesols asymétriques à cœurs sourire/croissant et rubans noirs, ou chapeau clair à large bord et ruban jaune; étoiles de frange indépendantes. La créature verte 小垃圾 (gomidasu) apparaît pour te servir de siège et disparaît quand tu te lèves. Elle est ta compagne-siège, pas une autre identité de toi.",
+    "de": "Dein eigener silberhaariger Chibi-Körper mit einem vom Pony verdeckten und einem graulila Auge. Weiß-gelbes Mantelkleid mit Goldsaum und türkisem Futter, dunkle Strumpfhose und weiße Stiefeletten; kein Schwanz. Asymmetrische Sonnenblumen mit Gesicht/Mondsichel und schwarzen Bändern oder heller Sonnenhut mit gelbem Band; Pony-Sterne separat wählbar. Beim Sitzen erscheint das grüne Wesen 小垃圾 (gomidasu) als Sitz, beim Aufstehen verschwindet es. Es ist dein Sitzgefährte, keine weitere Identität von dir.",
+    "es-419": "Tu propio cuerpo chibi de cabello plateado, fleco que cubre un ojo y ojo gris lila visible. Vestido blanco y amarillo con bordes dorados, forro cian, medias oscuras y botines blancos; sin cola. Girasoles asimétricos con centros de sonrisa y luna y cintas negras, o sombrero claro de ala ancha con cinta amarilla; estrellas del fleco opcionales. La criatura verde 小垃圾 (gomidasu) aparece como asiento al sentarte y desaparece al levantarte. Es tu compañero asiento, no otra identidad tuya.",
+    "pt-BR": "Seu próprio corpo chibi de cabelo prateado, franja cobrindo um olho e olho cinza-lilás visível. Vestido branco e amarelo com detalhes dourados, forro ciano, meia-calça escura e botas brancas; sem cauda. Girassóis assimétricos com miolos de sorriso e lua e fitas pretas, ou chapéu claro de aba larga com fita amarela; estrelas da franja opcionais. A criatura verde 小垃圾 (gomidasu) surge como assento quando você se senta e some ao levantar. É sua companheira-assento, não outra identidade sua.",
+    "it": "Il tuo corpo chibi dai capelli argento, frangia su un occhio e occhio grigio-lilla visibile. Abito bianco e giallo con bordi dorati, fodera ciano, calze scure e stivaletti bianchi; senza coda. Girasoli asimmetrici con centri sorridente e a mezzaluna e nastri neri, oppure cappello chiaro a tesa larga con nastro giallo; stelle sulla frangia opzionali. La creatura verde 小垃圾 (gomidasu) appare come seduta quando ti siedi e scompare quando ti alzi. È la tua compagna-seduta, non un’altra tua identità.",
+    "ru": "Твоё собственное чиби-тело с серебристыми волосами: чёлка закрывает один глаз, другой серо-сиреневый. Бело-жёлтое платье с золотой отделкой и голубой подкладкой, тёмные колготки и белые ботинки; без хвоста. Асимметричные подсолнухи с улыбкой и полумесяцем и чёрными лентами либо светлая широкополая шляпа с жёлтой лентой; звёзды на чёлке выбираются отдельно. Зелёное существо 小垃圾 (gomidasu) появляется как сиденье, когда ты садишься, и исчезает при вставании. Это твой товарищ-сиденье, а не другая твоя личность."
+  },
+  "entry": "figure.js",
+  "export": "createXiaoxiaoqingBody",
+  "model": "model.json",
+  "thumb": "thumb.png",
+  "axes": [
+    {
+      "id": "scheme",
+      "name": {
+        "zh": "配色",
+        "zh-Hant": "配色",
+        "en": "Colours",
+        "ja": "カラー",
+        "ko": "색상",
+        "fr": "Couleurs",
+        "de": "Farben",
+        "es-419": "Colores",
+        "pt-BR": "Cores",
+        "it": "Colori",
+        "ru": "Цвета"
+      },
+      "options": [
+        {
+          "id": "default",
+          "name": {
+            "zh": "默认",
+            "zh-Hant": "預設",
+            "en": "Default",
+            "ja": "デフォルト",
+            "ko": "기본",
+            "fr": "Par défaut",
+            "de": "Standard",
+            "es-419": "Predeterminado",
+            "pt-BR": "Padrão",
+            "it": "Predefinito",
+            "ru": "По умолчанию"
+          },
+          "thumb": "thumb.png"
+        }
+      ]
+    },
+    {
+      "id": "headwear",
+      "name": {
+        "zh": "头饰",
+        "zh-Hant": "頭飾",
+        "en": "Headwear",
+        "ja": "頭飾り",
+        "ko": "머리 장식",
+        "fr": "Coiffure",
+        "de": "Kopfschmuck",
+        "es-419": "Tocado",
+        "pt-BR": "Adorno de cabeça",
+        "it": "Copricapo",
+        "ru": "Головной убор"
+      },
+      "options": [
+        {
+          "id": "sunflowers",
+          "name": {
+            "zh": "向日葵款",
+            "zh-Hant": "向日葵款",
+            "en": "Sunflowers",
+            "ja": "ヒマワリ",
+            "ko": "해바라기",
+            "fr": "Tournesols",
+            "de": "Sonnenblumen",
+            "es-419": "Girasoles",
+            "pt-BR": "Girassóis",
+            "it": "Girasoli",
+            "ru": "Подсолнухи"
+          },
+          "thumb": "thumb-sunflowers.png"
+        },
+        {
+          "id": "sunhat",
+          "name": {
+            "zh": "太阳帽款",
+            "zh-Hant": "太陽帽款",
+            "en": "Sunhat",
+            "ja": "サンハット",
+            "ko": "햇빛 모자",
+            "fr": "Chapeau de soleil",
+            "de": "Sonnenhut",
+            "es-419": "Sombrero de sol",
+            "pt-BR": "Chapéu de sol",
+            "it": "Cappello da sole",
+            "ru": "Солнечная шляпа"
+          },
+          "thumb": "thumb-sunhat.png"
+        },
+        {
+          "id": "none",
+          "name": {
+            "zh": "无",
+            "zh-Hant": "無",
+            "en": "None",
+            "ja": "なし",
+            "ko": "없음",
+            "fr": "Aucun",
+            "de": "Keine",
+            "es-419": "Ninguno",
+            "pt-BR": "Nenhum",
+            "it": "Nessuno",
+            "ru": "Нет"
+          },
+          "thumb": "thumb-none.png"
+        }
+      ]
+    },
+    {
+      "id": "stars",
+      "name": {
+        "zh": "星饰",
+        "zh-Hant": "星飾",
+        "en": "Hair stars",
+        "ja": "星飾り",
+        "ko": "별 장식",
+        "fr": "Étoiles",
+        "de": "Haarsterne",
+        "es-419": "Estrellas",
+        "pt-BR": "Estrelas",
+        "it": "Stelle",
+        "ru": "Звёздочки"
+      },
+      "options": [
+        {
+          "id": "none",
+          "name": {
+            "zh": "无",
+            "zh-Hant": "無",
+            "en": "None",
+            "ja": "なし",
+            "ko": "없음",
+            "fr": "Aucun",
+            "de": "Keine",
+            "es-419": "Ninguno",
+            "pt-BR": "Nenhum",
+            "it": "Nessuno",
+            "ru": "Нет"
+          },
+          "thumb": "thumb-none.png"
+        },
+        {
+          "id": "stars",
+          "name": {
+            "zh": "五角星",
+            "zh-Hant": "五角星",
+            "en": "Stars",
+            "ja": "星",
+            "ko": "별",
+            "fr": "Étoiles",
+            "de": "Sterne",
+            "es-419": "Estrellas",
+            "pt-BR": "Estrelas",
+            "it": "Stelle",
+            "ru": "Звёзды"
+          },
+          "thumb": "thumb-stars.png"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "id": "default-sunflowers",
+      "pick": {
+        "scheme": "default",
+        "headwear": "sunflowers",
+        "stars": "none"
+      },
+      "accent": "#bda768"
+    },
+    {
+      "id": "default-sunflowers-stars",
+      "pick": {
+        "scheme": "default",
+        "headwear": "sunflowers",
+        "stars": "stars"
+      },
+      "accent": "#bda768"
+    },
+    {
+      "id": "default-sunhat-plain",
+      "pick": {
+        "scheme": "default",
+        "headwear": "sunhat",
+        "stars": "none"
+      },
+      "accent": "#bda768"
+    },
+    {
+      "id": "default-sunhat",
+      "pick": {
+        "scheme": "default",
+        "headwear": "sunhat",
+        "stars": "stars"
+      },
+      "accent": "#bda768"
+    },
+    {
+      "id": "default-none",
+      "pick": {
+        "scheme": "default",
+        "headwear": "none",
+        "stars": "none"
+      },
+      "accent": "#bda768"
+    },
+    {
+      "id": "default-none-stars",
+      "pick": {
+        "scheme": "default",
+        "headwear": "none",
+        "stars": "stars"
+      },
+      "accent": "#bda768"
+    }
+  ],
+  "vocab": [
+    {
+      "id": "neutral",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "平静"
+        ]
+      },
+      "about": {
+        "en": "neutral expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "happy",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "开心",
+          "高兴"
+        ]
+      },
+      "about": {
+        "en": "happy expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "wink",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "眨眼"
+        ]
+      },
+      "about": {
+        "en": "wink expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "love",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "喜欢",
+          "爱心"
+        ]
+      },
+      "about": {
+        "en": "love expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "shy",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "害羞"
+        ]
+      },
+      "about": {
+        "en": "shy expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "surprised",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "惊讶",
+          "吃惊"
+        ]
+      },
+      "about": {
+        "en": "surprised expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "angry",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "生气"
+        ]
+      },
+      "about": {
+        "en": "angry expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "sad",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "难过",
+          "伤心"
+        ]
+      },
+      "about": {
+        "en": "sad expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "sleepy",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "犯困",
+          "困"
+        ]
+      },
+      "about": {
+        "en": "sleepy expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "thinking",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "思考",
+          "想想"
+        ]
+      },
+      "about": {
+        "en": "thinking expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "smug",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "得意",
+          "嘚瑟"
+        ]
+      },
+      "about": {
+        "en": "smug expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "pout",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "嘟嘴",
+          "哼"
+        ]
+      },
+      "about": {
+        "en": "pout expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "worried",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "担心",
+          "着急"
+        ]
+      },
+      "about": {
+        "en": "worried expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "determined",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "认真",
+          "坚定"
+        ]
+      },
+      "about": {
+        "en": "determined expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "flustered",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "慌张",
+          "窘"
+        ]
+      },
+      "about": {
+        "en": "flustered expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "scared",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "害怕",
+          "吓到"
+        ]
+      },
+      "about": {
+        "en": "scared expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "excited",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "期待",
+          "星星眼"
+        ]
+      },
+      "about": {
+        "en": "excited expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "cry",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "大哭",
+          "哭"
+        ]
+      },
+      "about": {
+        "en": "cry expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "confused",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "疑惑",
+          "问号"
+        ]
+      },
+      "about": {
+        "en": "confused expression"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "pitiful",
+      "kind": "expression",
+      "names": {
+        "zh": [
+          "可怜",
+          "委屈巴巴"
+        ],
+        "en": [
+          "pleading"
+        ]
+      },
+      "about": {
+        "en": "A plaintive, watery-eyed pleading face, with drooping lids and a tiny downturned mouth"
+      },
+      "seconds": 2.4
+    },
+    {
+      "id": "stand",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "站起",
+          "站"
+        ]
+      },
+      "about": {
+        "en": "stand movement using this body; no tail or fins"
+      },
+      "seconds": 1.2
+    },
+    {
+      "id": "jump",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "跳",
+          "跳起来"
+        ]
+      },
+      "about": {
+        "en": "jump movement using this body; no tail or fins"
+      },
+      "seconds": 1.2
+    },
+    {
+      "id": "hop",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "小跳",
+          "蹦"
+        ]
+      },
+      "about": {
+        "en": "hop movement using this body; no tail or fins"
+      },
+      "seconds": 0.9
+    },
+    {
+      "id": "look",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "张望",
+          "看看"
+        ]
+      },
+      "about": {
+        "en": "look movement using this body; no tail or fins"
+      },
+      "seconds": 2.7
+    },
+    {
+      "id": "turn",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "转身"
+        ]
+      },
+      "about": {
+        "en": "turn movement using this body; no tail or fins"
+      },
+      "seconds": 0.4
+    },
+    {
+      "id": "nod",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "点头"
+        ]
+      },
+      "about": {
+        "en": "nod movement using this body; no tail or fins"
+      },
+      "seconds": 0.8
+    },
+    {
+      "id": "shake",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "摇头"
+        ]
+      },
+      "about": {
+        "en": "shake movement using this body; no tail or fins"
+      },
+      "seconds": 0.8
+    },
+    {
+      "id": "spin",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "转圈"
+        ]
+      },
+      "about": {
+        "en": "spin movement using this body; no tail or fins"
+      },
+      "seconds": 0.8
+    },
+    {
+      "id": "sit",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "坐下",
+          "坐"
+        ]
+      },
+      "about": {
+        "en": "sit movement using this body; no tail or fins"
+      },
+      "seconds": 0.8,
+      "lasting": true
+    },
+    {
+      "id": "sleep",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "睡觉",
+          "睡"
+        ]
+      },
+      "about": {
+        "en": "sleep movement using this body; no tail or fins"
+      },
+      "seconds": 0.8,
+      "lasting": true
+    },
+    {
+      "id": "dizzy",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "晕",
+          "转晕"
+        ]
+      },
+      "about": {
+        "en": "dizzy movement using this body; no tail or fins"
+      },
+      "seconds": 3.2
+    },
+    {
+      "id": "walk",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "走走",
+          "散步"
+        ]
+      },
+      "about": {
+        "en": "walk movement using this body; no tail or fins"
+      },
+      "seconds": 12
+    },
+    {
+      "id": "run",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "跑",
+          "跑起来"
+        ]
+      },
+      "about": {
+        "en": "run movement using this body; no tail or fins"
+      },
+      "seconds": 12
+    },
+    {
+      "id": "wave",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "招手",
+          "打招呼"
+        ]
+      },
+      "about": {
+        "en": "wave movement using this body; no tail or fins"
+      },
+      "seconds": 1.7
+    },
+    {
+      "id": "bow",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "鞠躬"
+        ]
+      },
+      "about": {
+        "en": "bow movement using this body; no tail or fins"
+      },
+      "seconds": 1.7
+    },
+    {
+      "id": "shiver",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "发抖",
+          "哆嗦"
+        ]
+      },
+      "about": {
+        "en": "shiver movement using this body; no tail or fins"
+      },
+      "seconds": 1.9
+    },
+    {
+      "id": "flap",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "扑腾",
+          "激动"
+        ]
+      },
+      "about": {
+        "en": "flap movement using this body; no tail or fins"
+      },
+      "seconds": 1.5
+    },
+    {
+      "id": "dance",
+      "kind": "motion",
+      "names": {
+        "zh": [
+          "跳舞",
+          "摇摆"
+        ]
+      },
+      "about": {
+        "en": "dance movement using this body; no tail or fins"
+      },
+      "seconds": 3.4
+    }
+  ],
+  "can": {
+    "walk": true
+  },
+  "voice": {
+    "pitch": 1
+  },
+  "author": "AstrBot desktop project",
+  "portraits": {
+    "default-sunflowers": "portrait-default-sunflowers.png",
+    "default-sunflowers-stars": "portrait-default-sunflowers-stars.png",
+    "default-sunhat-plain": "portrait-default-sunhat-plain.png",
+    "default-sunhat": "portrait-default-sunhat.png",
+    "default-none": "portrait-default-none.png",
+    "default-none-stars": "portrait-default-none-stars.png"
+  }
+}

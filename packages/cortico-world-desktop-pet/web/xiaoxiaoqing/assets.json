@@ -1,0 +1,80 @@
+{
+  "format": 1,
+  "created_for": "Xiaoxiaoqing desktop figure",
+  "source": "Project-generated layered production artwork from operator-approved appearance references",
+  "generator": "built-in image_gen",
+  "references": "Two operator-approved flattened appearance drawings; originals remain outside the source repository",
+  "atlases": {
+    "head-atlas.png": "1bcc2a40d79b04dd5029b18539817be929feb3326d994bcaf9bd873442d1d74b",
+    "master-reference.png": "e42df43dca5cb754ff2f79a50831ea99534ec1c34b6f0045b6d93648f2c65938",
+    "master-clean.png": "b33ded0a63f48fa336d8f2a566f17b5564ff45c4f7617143f6ba5154776afbc8",
+    "master-underlay.png": "680c9652341662ce84a8d1184557d4de46dd3dc24c64d732a3761e477a76ec20",
+    "far-arm.png": "9b85a8ea64cb1dba71fa28357b48068b73dc3db2a337a6adef06529ab826e3eb",
+    "sunhat-left-bow.png": "e2342e19d6f38382439273c0b28e8c5b6ada5c2d0c995062ae89dd254deb8e92",
+    "stool-seated-lower.png": "0729846bee2febc797b466d24a974b9ffa9d4575a1d9efa7f8f773e983b990dc",
+    "green-stool.png": "c76db0ef57be56833fc965656a7831fca2bb5d59fb3572fbf4dd0ffff1fc2ed8"
+  },
+  "layer_layout": "model.json",
+  "original_figures_modified": false,
+  "registered_master": {
+    "version": "1.6.0",
+    "generator": "built-in image_gen",
+    "reference": "Project-generated approved appearance; whale thumbnail used only for pose and construction reference",
+    "master-reference.png": "One continuous 20–25 degree facing-right chibi master, same silver hair, one grey-lilac eye, centered small mouth, smooth neck and natural continuous sleeve/shoulder anatomy; white/gold/cyan costume, black tights and U-trim boots, no headwear or stars.",
+    "master-clean.png": "Precise local edit of the same master: remove only eye, brow and mouth marks, preserve exact canvas, silhouette, pose and shading.",
+    "master-underlay.png": "Same registered clean master; remove sleeves and hands and inpaint the previously hidden dress and slim torso contour, without shoulder balls or sockets.",
+    "rendering": "Continuous master mesh and registered eye/brow pixels. Standing/walking use matched independent shins and boots with shared ankle joints. Sitting uses a dedicated low-stool costume and an independently fading mint-creature stool, preserving the same upper body and headwear.",
+    "runtime": "Shared kit.createRig, the same mesh renderer as the whale figure. No changes to whale or Coo assets."
+  },
+  "complete_far_arm": {
+    "version": "1.7.0",
+    "generator": "built-in image_gen",
+    "reference": "Project-generated master-clean.png costume",
+    "prompt": "One isolated complete far-side arm from cloth shoulder through upper arm, bell sleeve, cyan cuff and full small chibi hand. Match white/grey-gold piping and round bronze button; gentle down-right three-quarter pose, no hair, torso, joint ball, wrist gaps, labels or scenery; genuine transparent background.",
+    "rendering": "Both complete sleeves rotate rigidly above hair. One registered bodice pass covers both shoulder roots, without a cut between arm root and sleeve foreground."
+  },
+  "left_bow_sunhat": {
+    "version": "1.8.0",
+    "generator": "built-in image_gen",
+    "reference": "Project-generated approved portrait-sunhat.png",
+    "prompt": "Isolate complete pale lavender-white sunhat, retaining crown, wide sloping brim, gold band and star on upper right. Move only the gold bow to viewer-left; two tails lie along the brim, fold at its edge and hang fairly straight, no curls. No hair, face, body, background or labels; genuine transparency. Do not mirror the whole hat.",
+    "rendering": "Independent transparent accessory at its native aspect ratio; shared whole-body turn is preserved."
+  },
+  "archive": "Historical artwork is retained in artwork/xiaoxiaoqing/archive/ in the source repository; excluded from distributable figures.",
+  "hat_layer_split": {
+    "version": "1.8.1",
+    "source": "Existing sunhat-left-bow.png, unchanged pixels",
+    "rendering": "Native SVG clipping splits the painted underside behind the head. Crown/front brim and ribbon-detail overlay stay in front. Both layers share head/upper-body transforms."
+  },
+  "stool_seated_lower": {
+    "version": "1.10.0",
+    "generator": "built-in image_gen",
+    "reference": "Project-generated master-clean.png costume",
+    "prompt": "Detachable fully clothed chibi doll costume lower section: white/gold diagonal-panel gathered skirt with cyan lining, two covered charcoal trouser legs bent naturally for a low stool, shins downward, both white U-trim boots on one baseline. Simple waist attachment, no torso/head/hair/hands/chair/collar/background or cast shadow; transparent outside silhouette.",
+    "rendering": "Dedicated seated costume replacing the floor-sitting variant; hips rest over green creature back, both boots grounded. Original upper body and headwear retained."
+  },
+  "green_stool": {
+    "version": "1.10.1",
+    "generator": "built-in image_gen",
+    "reference": "Existing project-generated stool plus operator-provided original mint creature sketch; references not distributed",
+    "prompt": "Redraw the long prone mint creature as a compact chubby sprite, large grey oval eyes, tiny white mouth, pointed ear corners and stubby grounded paws. Face occupies two thirds of the width, short rounded back toward viewer-right. Preserve mint palette and soft shading, no stars, overhead bag or added props; transparent background. Follow-up edit removes external haze while retaining the silhouette.",
+    "rendering": "Native aspect ratio, unchanged seat height and ground baseline. A vector silhouette clip follows the solid alpha boundary to exclude generated external glow. Furniture remains behind character and follows seated fade."
+  },
+  "walking_leg_boot_rig": {
+    "version": "1.10.2",
+    "source": "Existing master-clean.png pixels, no additional raster asset",
+    "rendering": "Four rigid pieces from the same original near leg: native calf and complete boot coordinates share one ankle socket and horizontal scale. Calf artwork excludes the old painted cuff and extends behind the boot opening. Boots roll by 65 percent of shin rotation, capped at 12 degrees, with ground-normalized soles. Both sides keep a 3 percent depth difference."
+  },
+  "self_portraits": {
+    "version": "1.10.4",
+    "source": "Native Chromium rendering of figure.js and the registered model; neutral standing pose, transparent background, exact six headwear/star presets. No desktop capture.",
+    "files": {
+      "portrait-default-sunflowers.png": "df15c15f251403f3525d3e0ec0b9293da49b0f3cde11754a57efe490572bd837",
+      "portrait-default-sunflowers-stars.png": "d4f59ae0ffef9e81fa301304010c0b58018310402bab606041d86615429780a1",
+      "portrait-default-sunhat-plain.png": "0519c7c46fdee3f1fbb1910fd4f75f671b719710f2792a439f5dbbf30b14da8b",
+      "portrait-default-sunhat.png": "31d86e0c9c925e36f0977fb7b86d7d752faaf13d4b731649bc71ccc91c8b9825",
+      "portrait-default-none.png": "2f792d319a0bc644d9a60f47b90a4128e2dcce769d2d8c8915f8d857a27cd7f4",
+      "portrait-default-none-stars.png": "9bb0ebb0fde1398d9c86005958b1991181fe7b3dbd821f260cb53d80b640d600"
+    }
+  }
+}
