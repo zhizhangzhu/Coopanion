@@ -25,7 +25,7 @@ describe('registered Xiaoxiaoqing master',()=>{
     expect(model.portraits).toBeUndefined();
     const used=new Set([0,1,...Object.values(model.parts).map(p=>p.atlas??0),...Object.values(model.accessories).map(p=>p.atlas)]);
     expect(used.size).toBe(model.atlases.length);
-    const pngs=new Set([...model.atlases.map(a=>a.file),manifest.thumb,...manifest.axes.flatMap(a=>a.options.map(o=>o.thumb))]);
+    const pngs=new Set([...model.atlases.map(a=>a.file),manifest.thumb,...Object.values(manifest.portraits??{}),...manifest.axes.flatMap(a=>a.options.map(o=>o.thumb))]);
     expect(readdirSync(base).filter(name=>name.endsWith('.png')).sort()).toEqual([...pngs].sort());
     const images=model.atlases.slice(0,2).map(a=>readFileSync(new URL(a.file,base)));
     expect(images.map(b=>[b.readUInt32BE(16),b.readUInt32BE(20)])).toEqual([[1179,1334],[1179,1334]]);

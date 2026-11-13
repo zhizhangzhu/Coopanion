@@ -27,6 +27,7 @@ it('imports the complete layered figure on an API 2 client with the original bui
     const installed = packs().find(p => p.id === 'xiaoxiaoqing')!;
     expect(installed.manifest.axes.map(a => a.options.length)).toEqual([1, 3, 2]);
     expect(readFileSync(join(installed.dir, 'head-atlas.png')).equals(readFileSync(join(source, 'head-atlas.png')))).toBe(true);
+    for(const image of Object.values(installed.manifest.portraits??{}))expect(readFileSync(join(installed.dir,image))).toEqual(readFileSync(join(source,image)));
     const manifest = JSON.parse(readFileSync(join(installed.dir, 'figure.json'), 'utf8'));
     writeFileSync(join(installed.dir, 'figure.json'), JSON.stringify({ ...manifest, version: '1.0.0' }));
     const update = await importer.stage(parsed, false);

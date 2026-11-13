@@ -18,6 +18,7 @@
  * hints, the default name for the person, and which recognizer and recognition language voice
  * input uses by default. The console's text follows the console request's language.
  */
+import { PortraitCache } from './self-portrait.ts';
 import type { spawn } from 'node:child_process';
 import { existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -564,6 +565,9 @@ export class DesktopPetWorld implements World {
   }
 
   /** What the body looks like now, with its picked options. */
+  private readonly portraits = new PortraitCache();
+  appearancePortrait() { const pack=this.currentPack();return this.portraits.read(pack,pack?lookOf(pack,this.cfg.skin):''); }
+
   private bodyText(pack: FigurePack | null): string {
     if (!pack) return '';
     const { language, t } = this;

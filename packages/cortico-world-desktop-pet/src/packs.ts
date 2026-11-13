@@ -135,6 +135,8 @@ export interface FigureManifest {
   /** JSON handed to the factory as `opts.model`, relative to the pack. */
   model?: string;
   thumb?: string;
+  /** Exact preset-specific body references, rendered without surrounding UI. */
+  portraits?: Record<string, string>;
   axes: FigureAxis[];
   presets: FigurePreset[];
   /** The words the bot may use while this body is on: every expression and motion it does. */
@@ -327,6 +329,15 @@ export function readManifest(dir: string, builtin = false, skipped: string[] = [
       ...(bubbleOf(p.bubble) ? { bubble: bubbleOf(p.bubble)! } : {}),
     });
   }
+  let portraits: Record<string,string> | undefined;
+  if(raw.portraits!==undefined){
+    if(!raw.portraits || typeof raw.portraits!=='object' || Array.isArray(raw.portraits))return t.badThumb;
+    portraits={};
+    for(const [id,file] of Object.entries(raw.portraits)){
+      if(!presets.some(p=>p.id===id) || !inside(file) || extname(file).toLowerCase()!=='.png')return t.badThumb;
+      portraits[id]=file;
+    }
+  }
   const vocab = readVocab(raw.vocab, skipped, t);
   if (typeof vocab === 'string') return vocab;
   const sounds = readSounds(raw.sounds, dir, skipped, t);
@@ -349,6 +360,7 @@ export function readManifest(dir: string, builtin = false, skipped: string[] = [
     ...(Array.isArray(raw.credits) ? { credits: raw.credits as FigureManifest['credits'] } : {}),
     ...(raw.model ? { model: raw.model as string } : {}),
     ...(raw.thumb ? { thumb: raw.thumb as string } : {}),
+    ...(portraits ? { portraits } : {}),
   };
 }
 

@@ -2,7 +2,7 @@
   "manifest": 2,
   "api": 2,
   "id": "xiaoxiaoqing",
-  "version": "1.10.3",
+  "version": "1.10.4",
   "name": {
     "zh": "小小情",
     "zh-Hant": "小小情",
@@ -783,5 +783,13 @@
   "voice": {
     "pitch": 1
   },
-  "author": "AstrBot desktop project"
+  "author": "AstrBot desktop project",
+  "portraits": {
+    "default-sunflowers": "portrait-default-sunflowers.png",
+    "default-sunflowers-stars": "portrait-default-sunflowers-stars.png",
+    "default-sunhat-plain": "portrait-default-sunhat-plain.png",
+    "default-sunhat": "portrait-default-sunhat.png",
+    "default-none": "portrait-default-none.png",
+    "default-none-stars": "portrait-default-none-stars.png"
+  }
 }

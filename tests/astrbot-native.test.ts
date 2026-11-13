@@ -30,7 +30,7 @@ it('serves original configuration, panels and chat while bypassing every local m
       const locked = await fetch(base+'/api/config', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({group,values:{[key!]: 'Local override'}}) });
       expect(locked.ok).toBe(false); expect(await locked.text()).toContain(key === 'timezone' ? 'timezone' : 'astrbot_managed_setting');
     }
-    const available = (await runtime.bridge.catalog()).worlds as Array<{ id: string; environment: string; appearance?: string; tools: Array<{ name: string }> }>;
+    const available = (await runtime.bridge.catalog()).worlds as Array<{ id: string; environment: string; appearance?: string; portrait?: { scheme: string; sha256: string; base64: string }; tools: Array<{ name: string }> }>;
     const desktop = available.find((world) => world.id === 'desktop-pet')!;
     expect(desktop.tools.some((tool) => tool.name === 'pet_cua_open_settings')).toBe(true);
     const prefix = await get('/api/prompts/prefix');
@@ -49,6 +49,11 @@ it('serves original configuration, panels and chat while bypassing every local m
     const changed = ((await runtime.bridge.catalog()).worlds as typeof available).find(world => world.id === 'desktop-pet')!;
     expect(changed.appearance).toContain('grey-lilac');expect(changed.appearance).toContain('gomidasu');
     expect(changed.environment).toContain(changed.appearance);
+    expect(changed.portrait?.scheme).toBe('default-sunhat');expect(changed.portrait?.base64).toBeTruthy();
+    expect(changed.environment).not.toContain(changed.portrait!.base64);
+    (runtime.bridge.slots.get('desktop-pet')!.world as unknown as { dress(patch: Record<string,string>): void }).dress({ scheme:'default-sunflowers' });
+    const sunflower=((await runtime.bridge.catalog()).worlds as typeof available).find(world=>world.id==='desktop-pet')!;
+    expect(sunflower.portrait?.sha256).not.toBe(changed.portrait?.sha256);
 
     expect(desktop.tools.some((tool) => tool.name === 'pet_cua_key')).toBe(false);
     const settingsResult = await runtime.bridge.call('desktop-pet', 'pet_cua_open_settings', {}, new AbortController().signal);

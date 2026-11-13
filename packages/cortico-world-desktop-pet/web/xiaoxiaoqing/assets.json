@@ -64,5 +64,17 @@
     "version": "1.10.2",
     "source": "Existing master-clean.png pixels, no additional raster asset",
     "rendering": "Four rigid pieces from the same original near leg: native calf and complete boot coordinates share one ankle socket and horizontal scale. Calf artwork excludes the old painted cuff and extends behind the boot opening. Boots roll by 65 percent of shin rotation, capped at 12 degrees, with ground-normalized soles. Both sides keep a 3 percent depth difference."
+  },
+  "self_portraits": {
+    "version": "1.10.4",
+    "source": "Native Chromium rendering of figure.js and the registered model; neutral standing pose, transparent background, exact six headwear/star presets. No desktop capture.",
+    "files": {
+      "portrait-default-sunflowers.png": "df15c15f251403f3525d3e0ec0b9293da49b0f3cde11754a57efe490572bd837",
+      "portrait-default-sunflowers-stars.png": "d4f59ae0ffef9e81fa301304010c0b58018310402bab606041d86615429780a1",
+      "portrait-default-sunhat-plain.png": "0519c7c46fdee3f1fbb1910fd4f75f671b719710f2792a439f5dbbf30b14da8b",
+      "portrait-default-sunhat.png": "31d86e0c9c925e36f0977fb7b86d7d752faaf13d4b731649bc71ccc91c8b9825",
+      "portrait-default-none.png": "2f792d319a0bc644d9a60f47b90a4128e2dcce769d2d8c8915f8d857a27cd7f4",
+      "portrait-default-none-stars.png": "9bb0ebb0fde1398d9c86005958b1991181fe7b3dbd821f260cb53d80b640d600"
+    }
   }
 }

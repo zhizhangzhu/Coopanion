@@ -146,7 +146,8 @@ export class NativeBridge {
         const tools = supported ? slot.world.tools().map(({ handler, ...schema }) => schema) : [];
         const environment = supported ? (await renderWorldEnvPrompt(slot.world, { packageDir: this.root, deploymentDir: this.root })).text : '';
         const appearance = id === 'desktop-pet' && supported ? (slot.world as World & { petState?(): Record<string, unknown> }).petState?.().appearance : undefined;
-        worlds.push({ id, label: slot.label, supported, environment, ...(typeof appearance === 'string' ? { appearance } : {}), tools, compatibility: 'native-world-and-ui', limitations: ['output-after-generation', 'remote-coordinator-controls-cognition'] });
+        const portrait = id === 'desktop-pet' && supported ? (slot.world as World & { appearancePortrait?(): unknown }).appearancePortrait?.() : undefined;
+        worlds.push({ id, label: slot.label, supported, environment, ...(typeof appearance === 'string' ? { appearance } : {}), ...(portrait ? { portrait } : {}), tools, compatibility: 'native-world-and-ui', limitations: ['output-after-generation', 'remote-coordinator-controls-cognition'] });
       } catch { worlds.push({ id, label: slot.label, supported: false, tools: [], reason: 'world_catalog_failed' }); }
     }
     return { worlds };
